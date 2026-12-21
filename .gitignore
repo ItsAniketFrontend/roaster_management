@@ -1,0 +1,4 @@
+# Voiceover recordings and the rendered reel are kept out of the repository
+*.mp3
+*.wav
+reel/
