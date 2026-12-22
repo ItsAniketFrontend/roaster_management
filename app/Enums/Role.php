@@ -26,4 +26,10 @@ enum Role: string
             self::Employee => 'Employee',
         };
     }
+
+    /** @return array{value: string, label: string} */
+    public function toArray(): array
+    {
+        return ['value' => $this->value, 'label' => $this->label()];
+    }
 }

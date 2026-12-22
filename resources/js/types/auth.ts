@@ -10,8 +10,12 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type RoleName = 'company_admin' | 'branch_manager' | 'employee';
+
 export type Auth = {
     user: User;
+    /** Role in the current company; null for platform admins and users without a company. */
+    role: { value: RoleName; label: string } | null;
 };
 
 export type Passkey = {

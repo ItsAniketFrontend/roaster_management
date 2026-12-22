@@ -95,7 +95,9 @@ Business rules live in `app/Rostering` and nowhere else. Controllers, jobs and t
 - **Fail closed:** with no current company, scoped queries return nothing. Seeders, console commands and tests set one with `CurrentCompany::set()` or `CurrentCompany::run($company, fn () => ...)`; reaching across companies needs an explicit `withoutGlobalScope(CompanyScope::class)`, which only platform-admin code may use.
 - The current company comes from the signed-in user: the `SetCurrentCompany` middleware runs before route model binding, so a `{branch}` from another company is a 404. Platform admins switch company explicitly, and the switch is logged.
 - `App\Support\CurrentCompany` keeps the company in Laravel's `Context`, so every log line carries `company_id` and a queued job runs for the company it was dispatched for. Setting it also sets spatie/laravel-permission's team id, so role checks use the same company.
-- Policies check branch access as well: a branch manager sees only their branches.
+- Policies check branch access as well: a branch manager sees only their branches (`branch_user`), the Super admin (`company_admin`) everything in their company, and employees nothing in the admin app. Role checks run in the current company, so a role held in one company never counts in another. Helpers on `User`: `role()`, `isCompanyAdminOf()`, `managesBranch()`.
+- Platform admins pass every policy (`Gate::before` in `AppServiceProvider`), but the company scope still shows them nothing until they switch into a company.
+- Pages receive `auth.role` (value and label) to show only the menus a user may use; the server's policies still decide every request.
 - Tests must prove that company A cannot read or change company B's records (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 A database per client (stancl/tenancy) is not needed now. Revisit if a client contractually requires separate data storage.
