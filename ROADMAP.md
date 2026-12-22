@@ -5,13 +5,14 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 ## Phase 0: project setup
 - [x] Move `index.html`, `style.css`, `script.js` into `prototype/`
 - [x] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
-- [ ] PostgreSQL and Redis locally (Docker Compose or Laravel Herd)
-- [ ] Install Horizon, Reverb, spatie/laravel-permission (Pest is already installed)
-- [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests against PostgreSQL
+- [ ] MySQL 8 locally (same engine and version as Hostinger)
+- [ ] Install spatie/laravel-permission (Pest is already installed; Horizon and Reverb wait for the VPS stage)
+- [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests
 - [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
 - [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
-- [ ] `Model::preventLazyLoading()` outside production; Horizon queues `critical`, `notifications`, `default`, `heavy` ([SCALABILITY.md](SCALABILITY.md))
-- [ ] Staging server on Forge (or Laravel Cloud), deploying from `main`
+- [ ] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
+- [ ] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
+- [ ] Staging on Hostinger: subdomain, database, cron, and the GitHub Actions deploy from `main`
 - [ ] Sentry for PHP and JavaScript
 - [ ] Get answers to the open questions in [PRD.md](PRD.md)
 
@@ -35,7 +36,7 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] Auto-fill
 - [ ] Draft, publish, published-with-changes, version snapshots
 - [ ] Export CSV, Excel, PDF
-- [ ] Live updates between managers (Reverb)
+- [ ] Live updates between managers (polling the roster version; Reverb later)
 - [ ] Multiple branches: branch switcher, people assigned to several branches, their shifts elsewhere shown greyed in their row, checks across branches (Delhi 6 has SR and Wanneroo)
 
 ## Phase 3: requests and notifications

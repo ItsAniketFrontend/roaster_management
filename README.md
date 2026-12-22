@@ -14,6 +14,7 @@ ShiftGrid is a web-based employee shift scheduling (duty roster) system for busi
 | Technical design | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Visual design and frontend speed | [FRONTEND.md](FRONTEND.md) |
 | Backend scaling | [SCALABILITY.md](SCALABILITY.md) |
+| Hosting and deploys (Hostinger) | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Database design | [DATABASE.md](DATABASE.md) |
 | Roster rules (what the system checks) | [BUSINESS_RULES.md](BUSINESS_RULES.md) |
 | Routes and endpoints | [API.md](API.md) |
@@ -31,12 +32,12 @@ The Laravel application is set up from the official React starter kit (login, re
 | Backend | Laravel 13, PHP 8.4 |
 | Admin web app | Inertia.js 3 + React 19 + TypeScript + Tailwind CSS 4 |
 | Employee app | Progressive web app (PWA) in the same Laravel project |
-| Database | PostgreSQL 16 |
-| Queues and cache | Redis, Laravel Horizon |
-| Real-time updates | Laravel Reverb |
+| Database | MySQL 8 (or Hostinger's MariaDB) |
+| Queues and cache | Database driver, worker run by cron (Redis and Horizon once on a VPS) |
+| Real-time updates | Polling every 20 seconds (Laravel Reverb once on a VPS) |
 | Notifications | Laravel Notifications: email, web push, WhatsApp/SMS |
 | Tests and checks | Pest 5, PHPStan (Larastan), Pint; Vite+ lint and format, TypeScript |
-| Hosting | Laravel Forge on DigitalOcean or AWS, or Laravel Cloud |
+| Hosting | Hostinger Cloud hosting ([DEPLOYMENT.md](DEPLOYMENT.md)); a VPS when we outgrow it |
 
 The reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
@@ -55,14 +56,14 @@ composer install
 npm install
 cp .env.example .env    # then set DB_PASSWORD
 php artisan key:generate
-createdb -U postgres shiftgrid
+mysql -u root -p -e "CREATE DATABASE shiftgrid CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 php artisan migrate --seed
 composer run dev        # Laravel server, queue worker, logs and Vite together
 ```
 
-Requirements: PHP 8.4, Composer 2, Node 22+, PostgreSQL 16+. Redis 7 is needed once queues move off the database driver. On Windows, Laravel Herd provides PHP and Composer.
+Requirements: PHP 8.4, Composer 2, Node 22+, MySQL 8. On Windows, Laravel Herd provides PHP and Composer.
 
-Tests don't need PostgreSQL; they use in-memory SQLite.
+Tests don't need MySQL; they use in-memory SQLite.
 
 Checks: `composer run ci:check` runs everything CI runs.
 

@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL 16. Every table has `id` (bigint), `created_at` and `updated_at` unless noted. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
+MySQL 8 (or MariaDB, whichever Hostinger provides), InnoDB, `utf8mb4`, connection time zone UTC. Every table has `id` (bigint), `created_at` and `updated_at` unless noted. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
 
 ## Relationships
 
@@ -29,7 +29,7 @@ companies ─┬─< branches ─┬─< trading_hours
 | logo_path | string, null | |
 | currency | char(3) | ISO code, e.g. `AUD`, `INR` |
 | week_starts_on | smallint | 1 = Monday |
-| settings | jsonb | Rule settings: `min_rest_hours` (default 10), `min_staff` (default 2), `reminder_minutes_before` (default 120), enabled notification channels |
+| settings | json | Rule settings: `min_rest_hours` (default 10), `min_staff` (default 2), `reminder_minutes_before` (default 120), enabled notification channels |
 | status | string | `trial`, `active`, `suspended` |
 | deleted_at | timestamp | Soft delete |
 
@@ -71,7 +71,7 @@ Laravel's default table, plus:
 |---|---|---|
 | company_id | fk, null | Null only for platform admins |
 | phone | string, null | |
-| notification_prefs | jsonb | Channels the user wants |
+| notification_prefs | json | Channels the user wants |
 | last_seen_at | timestamp, null | |
 
 Roles come from spatie/laravel-permission (`company_admin`, `branch_manager`, `employee`, `platform_admin`), with `company_id` as the team key.
@@ -132,7 +132,7 @@ One per branch per week.
 | employee_id | fk, null | Null = open shift (v3 shift bidding) |
 | kind | string | `timed` or `duty` |
 | roster_date | date | Local day the shift belongs to |
-| starts_at, ends_at | timestamptz, null | Null for `duty` |
+| starts_at, ends_at | datetime, null | UTC. Null for `duty` |
 | break_minutes | smallint | Unpaid break, default 0 |
 | duty_label | string, null | For `duty`, e.g. "Training" or "Manager on duty" |
 | note | string, null | e.g. "kitchen" |
@@ -140,7 +140,7 @@ One per branch per week.
 | created_by, updated_by | fk users | |
 | deleted_at | timestamp | Soft delete, so removals can be undone and audited |
 
-Indexes: `(roster_id)`, `(employee_id, roster_date)`, `(branch_id, roster_date)`. Check constraint: `ends_at > starts_at` when both are set.
+Indexes: `(roster_id)`, `(employee_id, roster_date)`, `(branch_id, roster_date)`. Check constraint (raw SQL in the migration): `ends_at > starts_at` when both are set. Overlaps for one employee are prevented in `app/Rostering` under a row lock ([SCALABILITY.md](SCALABILITY.md)).
 
 ### time_off
 Days a manager marks directly on the roster.
@@ -190,7 +190,7 @@ Recurring availability that employees set themselves.
 |---|---|---|
 | company_id, branch_id, employee_id | fk | |
 | shift_id | fk, null | Null for unrostered work |
-| clock_in_at, clock_out_at | timestamptz, null | |
+| clock_in_at, clock_out_at | datetime, null | UTC |
 | clock_in_lat, clock_in_lng | decimal(9,6), null | Deleted after the retention period |
 | clock_in_distance_m | integer, null | |
 | method | string | `gps`, `qr`, `manual` |

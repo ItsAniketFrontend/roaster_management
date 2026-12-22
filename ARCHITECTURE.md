@@ -8,7 +8,9 @@ One Laravel application serves three things:
 2. **Employee PWA** under `/app`: the same stack, designed for phones, installable, with web push.
 3. **JSON API** under `/api/v1`: used by the PWA for a few actions (clock-in, push subscriptions) and, later, by native apps and integrations.
 
-Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How the backend scales (queues, caching, replicas, Octane, load tests) is in [SCALABILITY.md](SCALABILITY.md).
+Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How the backend scales is in [SCALABILITY.md](SCALABILITY.md). How it's hosted is in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+**Hosting now:** Hostinger Cloud hosting: PHP, MySQL, cron and SSH, but no Redis, no PostgreSQL and no long-running processes. Everything below works within that. Parts marked *(VPS)* are switched on by configuration when we move to a VPS ([SCALABILITY.md](SCALABILITY.md), stage 2); the code doesn't change.
 
 ```
  Browser (admin)      Phone (PWA)          Integrations (later)
@@ -17,26 +19,29 @@ Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How t
                            │
                     Laravel application
         ┌──────────────┬───┴──────────┬─────────────────┐
-   Controllers     Rostering engine   Notifications     Jobs (Horizon)
+   Controllers     Rostering engine   Notifications     Queued jobs
         │               │                  │                 │
-   PostgreSQL ◄─────────┘             Mail / Web push /    Redis
-                                      WhatsApp (Twilio)
-                         Reverb (WebSockets) ─► live roster updates
+      MySQL ◄───────────┴──────────────────┼─────────────────┘
+   (data, cache, sessions, job queue)  Mail / Web push /
+                                       WhatsApp (Twilio)
+   Cron every minute ─► scheduler ─► queue worker, reminders
+   Browser polls every 20s ─► live roster updates   (VPS: Reverb WebSockets)
 ```
 
 ## Stack
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Language | PHP 8.3+, TypeScript 5 | Strict types in both |
+| Language | PHP 8.4, TypeScript 5 | Strict types in both |
 | Framework | Laravel 13 | Built on the official React starter kit (Fortify authentication, Wayfinder typed routes) |
 | Pages | Inertia.js 3 + React 19 | Server routes and controllers, React views, no separate SPA router |
 | Styling | Tailwind CSS 4 | Design tokens from the prototype (Outfit font, cobalt theme) |
 | Drag and drop | dnd-kit | Roster grid |
-| Data fetching inside pages | Inertia partial reloads; TanStack Query only where a page polls or caches | |
-| Database | PostgreSQL 16 | `timestamptz` for shift times |
-| Cache, queues, sessions | Redis 7 | Horizon dashboard for queues |
-| WebSockets | Laravel Reverb + Laravel Echo | Live roster edits between managers |
+| Data fetching inside pages | Inertia partial reloads; Inertia `usePoll` for live updates | |
+| Database | MySQL 8 (or the MariaDB version Hostinger provides) | UTC `datetime` for shift times; `utf8mb4` |
+| Cache, queues, sessions | Database driver | *(VPS)* Redis 7 and Horizon |
+| Live updates | Polling every 20 seconds while the page is visible | *(VPS)* Laravel Reverb + Echo |
+| File storage | Local private disk on the server | *(later)* S3-compatible storage, same `Storage` calls |
 | Auth | Laravel's starter kit auth (session) for web; Sanctum tokens for `/api/v1` | |
 | Roles and permissions | spatie/laravel-permission | Roles are scoped to a company |
 | Audit log | spatie/laravel-activitylog | Version 2 |
@@ -96,15 +101,16 @@ A database per client (stancl/tenancy) is not needed now. Revisit if a client co
 ## Time handling
 
 - Every branch has an IANA time zone, e.g. `Australia/Perth` for Wanneroo.
-- Shifts store `starts_at` and `ends_at` as `timestamptz` (UTC). An overnight shift simply ends on the next day.
+- Shifts store `starts_at` and `ends_at` as `datetime` in UTC (MySQL has no time-zone-aware type; `timestamp` is avoided because it ends in 2038 and converts with the session time zone). The app and database connection both run in UTC. An overnight shift simply ends on the next day.
 - A shift also stores `roster_date`: the local date it belongs to on the roster. A 10pm–6am shift belongs to the day it starts.
 - Trading hours and templates store local wall-clock times (`time` columns) and are converted with the branch time zone.
 - The UI always shows branch-local times. Never use the browser's time zone for roster logic.
 
 ## Real-time updates
 
-- When a roster changes, the server broadcasts `RosterUpdated` on the private channel `branch.{id}.roster`.
-- Other managers with that roster open reload the changed week's data through an Inertia partial reload.
+- Every roster has a `version` number that increases on every change.
+- A manager's open roster page polls every 20 seconds (only while the tab is visible) with a partial reload that asks for the version alone, a tiny response. If the version changed, it reloads the week's shifts and issues.
+- The server also dispatches a `RosterUpdated` event. On Hostinger it goes nowhere (`BROADCAST_CONNECTION=null`); *(VPS)* with Reverb it is broadcast on `private-branch.{id}.roster` and the page stops polling. Both paths call the same reload function, so the switch is configuration only.
 - Simultaneous edits: last write wins for each shift. Each shift has an `updated_at`; if the client's copy is stale, the server returns 409 and the UI refreshes. A roster-level lock is not needed.
 
 ## Notifications
@@ -144,7 +150,7 @@ Notifications are queued. Each user chooses channels in their profile; the compa
 | Staging | Client demos and testing | Automatically from `main` |
 | Production | Live clients | From a version tag after staging sign-off |
 
-- CI (GitHub Actions, `.github/workflows/tests.yml`) on every pull request and push to `main`: `composer run ci:check` (Vite+ lint and format, TypeScript, Pint, PHPStan, Pest) against a PostgreSQL service.
-- Hosting: Laravel Forge on a DigitalOcean or AWS server, or Laravel Cloud. Managed PostgreSQL and Redis.
-- Processes in production: PHP-FPM (Laravel Octane with FrankenPHP from scaling stage 3), Horizon (queues), the Laravel scheduler (cron every minute, on one server), Reverb. See [SCALABILITY.md](SCALABILITY.md) for when to split these across servers.
-- Zero-downtime deploys; migrations must stay compatible with the previous release.
+- CI (GitHub Actions, `.github/workflows/tests.yml`) on every pull request and push to `main`: `composer run ci:check` (Vite+ lint and format, TypeScript, Pint, PHPStan, Pest), with a MySQL service for the setup step.
+- Hosting: Hostinger Cloud hosting. Assets are built in GitHub Actions and copied over SSH; Hostinger never needs Node. Steps in [DEPLOYMENT.md](DEPLOYMENT.md).
+- Processes in production: PHP as the web server runs it, plus one cron job every minute that runs the Laravel scheduler. The scheduler starts the queue worker for up to 50 seconds at a time and runs reminders and clean-up. *(VPS)* Supervisor keeps Horizon and Reverb running instead.
+- Migrations must stay compatible with the previous release, so a deploy never breaks the running site.

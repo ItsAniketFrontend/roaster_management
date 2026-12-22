@@ -27,7 +27,7 @@ npm run build             # also shows chunk sizes against the budgets
 php artisan migrate:fresh --seed   # reset local data to the prototype's roster
 ```
 
-On this Windows machine PHP, Composer and the Laravel installer come from Laravel Herd (`%USERPROFILE%\.config\herd\bin`); add it to `PATH` if `php` isn't found. Tests use in-memory SQLite (`phpunit.xml`); local development uses PostgreSQL.
+On this Windows machine PHP, Composer and the Laravel installer come from Laravel Herd (`%USERPROFILE%\.config\herd\bin`); add it to `PATH` if `php` isn't found. Tests use in-memory SQLite (`phpunit.xml`); local development and production use MySQL.
 
 ## Stack as installed
 Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui components in `resources/js/components/ui`, Fortify for authentication, Wayfinder for typed routes (`resources/js/routes`, `resources/js/actions`, generated, not committed), Vite+ for build, lint and format, Pest 5, Larastan (PHPStan).
@@ -36,7 +36,7 @@ Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui comp
 - Business rules live only in `app/Rostering`. Controllers, jobs and React call it; they never re-implement a rule.
 - Every company-owned model uses the `BelongsToCompany` trait. Never query company data without the scope or an explicit `company_id` filter.
 - Every route has a policy check. Every new route gets a test where a user from another company is refused.
-- Times: store UTC `timestamptz`; display and accept branch-local times. Never use the server's or browser's time zone for roster logic.
+- Times: store UTC `datetime` (never `timestamp`); display and accept branch-local times. Never use the server's or browser's time zone for roster logic.
 - Use enums from `app/Enums`, not string literals, for statuses and kinds.
 - New migrations only; never edit merged ones. Keep them safe for zero-downtime deploys.
 - When behaviour changes, update the matching document in the same pull request.
@@ -55,7 +55,8 @@ Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui comp
 - No unbounded queries on company data: paginate or limit to a date range.
 - Indexes for every foreign key and filter column; check new queries with `EXPLAIN`.
 - Notifications, exports, imports, large auto-fills and reports run in queued, idempotent jobs.
-- Web servers stay stateless: sessions, cache, queues and locks in Redis; files in S3-compatible storage.
+- Production is **Hostinger Cloud hosting** ([DEPLOYMENT.md](DEPLOYMENT.md)): MySQL, database queue run by cron every minute, no Redis, no long-running processes, live updates by polling. Use Laravel's Cache, Queue, Broadcast and Storage interfaces only, so the move to a VPS is a `.env` change.
+- Jobs finish in under 30 seconds; split bigger work into batches. Use versioned cache keys, not cache tags (the database store has none).
 - Cache roster analysis by roster version; never "clear all".
 
 ## Domain words

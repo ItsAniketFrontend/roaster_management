@@ -98,7 +98,11 @@ The response returns the saved shift and any warnings. A blocking issue returns 
 }
 ```
 
-## Broadcast channels (Reverb)
+## Live updates
+
+On Hostinger, the roster page polls `GET /branches/{branch}/roster/{week}` as an Inertia partial reload of the `version` prop only, every 20 seconds while visible, and reloads `shifts` and `issues` when it changes. Rate limit: 6 polls a minute per user.
+
+### Broadcast channels (Reverb, from the VPS stage)
 
 | Channel | Who can join | Events |
 |---|---|---|

@@ -115,7 +115,7 @@ Measured on a mid-range Android phone over "Fast 4G" for the PWA, and a normal l
 - Optimistic updates for shift create, edit, move, delete and request decisions: update the screen first, send the request, roll back with a toast if the server refuses.
 - Undo is immediate (client keeps the previous state) and also calls the server.
 - Debounce search inputs (200ms). Never block typing.
-- Live updates from other managers (Reverb) merge into the page without a reload or scroll jump.
+- Live updates from other managers merge into the page without a reload or scroll jump. On Hostinger the roster page polls the roster version every 20 seconds while visible (Inertia `usePoll`, partial reload); on a VPS a Reverb event triggers the same reload.
 
 **PWA**
 - Precache the app shell; cache "my shifts" with stale-while-revalidate so it opens instantly and refreshes in the background.
