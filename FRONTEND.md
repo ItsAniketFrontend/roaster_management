@@ -33,6 +33,8 @@ Confident and clean: a strong cobalt sidebar, warm off-white background, bold sh
 ### Colour tokens
 Defined once in `resources/css/tokens.css` as CSS variables, with light and dark values, and mapped into Tailwind's theme.
 
+The variables use shadcn/ui's names so the kit's components pick them up: `--bg` below is `--background`, `--ink` is `--foreground`, `--soft` is `--secondary`, `--muted` and `--accent` (text on it: `--muted-foreground`), `--line` is `--border` and `--input`, `--danger` is `--destructive`. `resources/css/app.css` maps them into Tailwind, so use classes such as `bg-background`, `text-muted-foreground`, `bg-shift-morning text-shift-morning-foreground`, `border-shift-duty-border` and `bg-badge`. Never write a hex value in a component.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#f4f2ec` | `#0f1117` | Page background |
@@ -42,7 +44,7 @@ Defined once in `resources/css/tokens.css` as CSS variables, with light and dark
 | `--muted` | `#62646e` | `#a0a5b6` | Secondary text |
 | `--line` | `#e4e1d8` | `#2b303d` | Borders |
 | `--primary` | `#2639e0` | `#8f9bff` | Buttons, links, active nav |
-| `--danger` | `#d92d20` | `#ff7a6e` | Issues, short-staffed periods |
+| `--danger` | `#c9281c` | `#ff7a6e` | Issues, short-staffed periods |
 | `--sidebar` | `#2639e0` | `#141b6e` | Sidebar |
 | `--badge` | `#ffc53d` | `#ffc53d` | Counts in the sidebar |
 

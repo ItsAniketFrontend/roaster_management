@@ -8,7 +8,7 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [x] MariaDB 12.3 locally (same engine and version as Hostinger)
 - [x] Install spatie/laravel-permission: per-company roles (`company_admin`, `branch_manager`, `employee`); Horizon and Reverb wait for the VPS stage
 - [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests
-- [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
+- [x] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
 - [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
 - [ ] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
 - [x] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
