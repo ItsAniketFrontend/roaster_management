@@ -1,0 +1,76 @@
+# Roadmap
+
+Work is split into phases. Each phase ends with a demo on staging. Tick items as they're merged into `main`. Scope details are in [PRD.md](PRD.md), rules in [BUSINESS_RULES.md](BUSINESS_RULES.md).
+
+## Phase 0: project setup
+- [ ] Move `index.html`, `style.css`, `script.js` into `prototype/`
+- [ ] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
+- [ ] PostgreSQL and Redis locally (Docker Compose or Laravel Herd)
+- [ ] Install Horizon, Reverb, spatie/laravel-permission, Pest
+- [ ] Pint, ESLint, Prettier and TypeScript checks; GitHub Actions running them plus tests
+- [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
+- [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
+- [ ] `Model::preventLazyLoading()` outside production; Horizon queues `critical`, `notifications`, `default`, `heavy` ([SCALABILITY.md](SCALABILITY.md))
+- [ ] Staging server on Forge (or Laravel Cloud), deploying from `main`
+- [ ] Sentry for PHP and JavaScript
+- [ ] Get answers to the open questions in [PRD.md](PRD.md)
+
+## Phase 1: foundations
+- [ ] Companies, branches, trading hours, holidays (migrations, models, factories)
+- [ ] `BelongsToCompany` scope, with tests proving one company can't see another's data
+- [ ] Roles and policies: company admin, branch manager, employee
+- [ ] Auth: login, password reset, invite by email link
+- [ ] Settings screens: company, branches, trading hours, holidays, shift templates, rules, leave types
+- [ ] People: list, search, add, edit, archive, assign branches
+- [ ] Seeder with the prototype's roster (13 staff, 21–27 Dec 2026)
+
+## Phase 2: roster core
+- [ ] `app/Rostering`: ShiftValidator, CoverageCalculator, HoursCalculator, with unit tests for every rule in [BUSINESS_RULES.md](BUSINESS_RULES.md) (seeded roster must give the same 3 short-rest issues as the prototype)
+- [ ] Week grid: rows per person, coverage row, issue list
+- [ ] Add, edit and delete shifts: templates, custom times, breaks, notes, duties
+- [ ] Day off and unavailable on the grid
+- [ ] Drag to move, drop to swap (dnd-kit), with keyboard alternatives
+- [ ] Day view: timeline and staff on the floor
+- [ ] Copy last week, clear week, undo
+- [ ] Auto-fill
+- [ ] Draft, publish, published-with-changes, version snapshots
+- [ ] Export CSV, Excel, PDF
+- [ ] Live updates between managers (Reverb)
+
+## Phase 3: requests and notifications
+- [ ] Leave types and leave requests, with the impact preview and approve/decline
+- [ ] Cover requests
+- [ ] Notifications: roster published, shift changed, request decided, new request, shift reminder
+- [ ] Email templates with company branding
+- [ ] Web push (VAPID) and WhatsApp/SMS channel
+- [ ] Notification preferences per user
+
+## Phase 4: employee PWA
+- [ ] `/app` layout with bottom navigation, built for phones first
+- [ ] My shifts, request leave, ask for cover, my requests, availability, profile
+- [ ] Manifest, icons, service worker, offline view of my shifts
+- [ ] Push subscription and "add to home screen" help for iPhone
+- [ ] Dashboard for managers
+
+## Version 1 release
+- [ ] Load test with k6 on the production-sized seed; meet the response time targets in [SCALABILITY.md](SCALABILITY.md) at 2× peak
+- [ ] Meet the frontend budgets in [FRONTEND.md](FRONTEND.md) on a mid-range phone and a laptop
+- [ ] Accessibility check (keyboard, focus, contrast)
+- [ ] Security review: policies on every route, rate limits, tenant tests
+- [ ] Backups and a test restore
+- [ ] Pilot with the first client, then fix what they find
+
+## Version 2: attendance and multiple branches
+- [ ] Clock in and out (GPS, QR, optional selfie), offline queue
+- [ ] Late, missed and flagged clock-ins; manager alerts
+- [ ] Timesheets and weekly approval
+- [ ] Staff across branches; checks across branches
+- [ ] Reports: hours, wages, attendance, overtime
+- [ ] Audit log
+
+## Version 3: payroll and smarter scheduling
+- [ ] Pay rules (weekend, night, public holiday rates)
+- [ ] Payroll exports: Xero, MYOB, Tally, generic CSV
+- [ ] Open shifts that staff can claim
+- [ ] Auto-fill that weighs skills, preferences and cost
+- [ ] Subscription billing

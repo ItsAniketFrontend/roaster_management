@@ -1,0 +1,53 @@
+# Decisions
+
+Each entry records what was decided and why, so later changes start from the same reasoning. Add new decisions at the bottom; don't rewrite old ones. If a decision changes, add a new entry that replaces it.
+
+## 1. Laravel for the backend
+**Decided:** Laravel, PHP 8.3+.
+**Why:** Most of the product is forms, rules, approvals, notifications and reports, and Laravel includes auth, queues, mail, notifications, scheduling and validation. Developers are easy to hire in India and hosting is cheap.
+**Considered:** Node.js with NestJS. It would let frontend and backend share TypeScript, but needs more setup for the same features.
+
+## 2. Inertia.js with React for the admin app
+**Decided:** Inertia + React + TypeScript, not Blade or Livewire.
+**Why:** The roster grid needs rich interaction (drag and drop, timelines, instant checks) that React handles well, and the prototype's screens map directly onto React components. Inertia avoids building and securing a separate API for the admin.
+**Considered:** Livewire (simpler, but the drag-and-drop grid would be harder); Filament (fast for settings and lists, but no fit for the roster grid). Filament can still be used later for the platform admin panel.
+
+## 3. A PWA for employees, not a native app
+**Decided:** The employee app is a PWA in the same Laravel project.
+**Why:** Staff mainly view shifts, send requests and clock in, which a PWA does well. One code base, no app store review, and updates reach everyone on deploy.
+**Trade-offs accepted:** No automatic clock-in on arrival or background location; iPhone users install from Safari, and push works only after that (iOS 16.4+); no App Store listing.
+**Revisit when:** a client needs geofenced automatic clock-in or an App Store listing. A native app (Flutter or React Native) would then use the `/api/v1` endpoints.
+
+## 4. PostgreSQL
+**Decided:** PostgreSQL 16.
+**Why:** `timestamptz` and good date/time functions suit shift times across time zones; `jsonb` for settings; check constraints.
+**Considered:** MySQL 8, which would also work.
+
+## 5. One database shared by all clients
+**Decided:** Shared tables with `company_id` and a global scope.
+**Why:** Simplest to run, migrate and back up while there are few clients.
+**Revisit when:** a client requires separate data storage, or one client's size affects the others.
+
+## 6. Shifts stored as UTC timestamps plus a roster date
+**Decided:** `starts_at`/`ends_at` as `timestamptz`, plus `roster_date` for the local day.
+**Why:** Overnight shifts and daylight-saving changes work without special cases; the roster still groups by the local day.
+
+## 7. Coverage measured as staff on the floor per 30 minutes
+**Decided:** Coverage compares the number of people working in each 30-minute slot of trading hours against a minimum.
+**Why:** The first client's roster uses many different start and end times (8:30–3:30, 10:30–3:30, 5:30–10, 6–9), so counting fixed shift types doesn't reflect real staffing. Their roster meets a minimum of 2 throughout, which this method confirms.
+
+## 8. Most rules warn rather than block
+**Decided:** Only impossible situations block (invalid times, overlapping shifts for one person, archived staff). Everything else is a warning that stays visible until fixed.
+**Why:** Managers sometimes need to break a rule deliberately (e.g. short rest over a holiday weekend). Blocking would push them back to Excel.
+
+## 9. Working name "ShiftGrid"
+**Decided:** "ShiftGrid" is a placeholder.
+**Why:** Needed something for the prototype. Check trademarks and domains before using it publicly.
+
+## 10. shadcn/ui components restyled with our tokens
+**Decided:** Use the shadcn/ui (Radix) components that come with the Laravel React starter kit, restyled with the prototype's tokens.
+**Why:** Accessible dialogs, menus and inputs out of the box; the code lives in our repo, so it can be styled freely and adds no heavy runtime.
+
+## 11. Scale by adding servers, in stages
+**Decided:** Stateless app servers, Redis for shared state, queues for slow work; add load balancing, Octane, a read replica and partitioning only when monitoring shows the need ([SCALABILITY.md](SCALABILITY.md)).
+**Why:** Keeps launch costs low while making sure no code needs rewriting to grow to thousands of companies.
