@@ -24,6 +24,7 @@ composer lint             # fix PHP formatting (Pint)
 npm run check:fix         # fix frontend lint and formatting (Vite+: Oxlint and Oxfmt)
 npm run types:check       # TypeScript
 npm run build             # also shows chunk sizes against the budgets
+bash deploy/deploy.sh     # deploy HEAD to roaster.akshva.in over SSH (DEPLOYMENT.md); only when asked
 php artisan migrate:fresh --seed   # reset local data to the prototype's roster
 ```
 

@@ -1,12 +1,10 @@
 name: deploy
 
-# roaster.akshva.in is the only site for now, so every push to main goes live.
-# When a separate production site exists, deploy main to staging and
-# production from version tags (DEPLOYMENT.md).
+# Deploys normally run from a developer machine over SSH (bash deploy/deploy.sh).
+# This workflow does the same from GitHub, started by hand from the Actions tab,
+# once the DEPLOY_* repository secrets are added (DEPLOYMENT.md). To deploy on
+# every push to main instead, add:  push: { branches: [main] }
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:

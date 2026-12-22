@@ -22,7 +22,7 @@ The server's IP, SSH port and username are kept in GitHub secrets and the local 
 
 ## One-time setup
 
-Status as of 22 Dec 2026: steps 1–5 are done; 6 and 7 are waiting.
+Status as of 22 Dec 2026: steps 1–6 are done and the first release is live; step 7 (email) is waiting. GitHub secrets (step 5) are optional.
 
 1. **Domain:** `roaster.akshva.in`, PHP 8.4, SSL on. *(done)* A staging subdomain (e.g. `staging-roaster.akshva.in`, with its own database and folder) can be added later the same way.
 2. **Database:** `<user>_roaster` with user `<user>_akshva_roaster`. *(done)* The password is kept only in `shared/.env` on the server. **To do:** change it to a long random one, then update `shared/.env`.
@@ -39,9 +39,22 @@ Status as of 22 Dec 2026: steps 1–5 are done; 6 and 7 are waiting.
 ~/domains/roaster.akshva.in/public_html -> ~/apps/roaster/current/public
 ```
 
-   Hostinger created `public_html` as a folder with a placeholder `default.php`. The first deploy renames it to `public_html_old_<date>` and puts the link in its place.
+   Hostinger created `public_html` as a folder with a placeholder `default.php`. The first deploy renamed it to `public_html_old_<date>` and put the link in its place.
 
-5. **GitHub repository secrets** (Settings → Secrets and variables → Actions):
+   **SSH alias** on each machine that deploys, in `~/.ssh/config` (values from hPanel → SSH Access; they stay out of this repository):
+
+```
+Host roaster-akshva
+    HostName <server IP>
+    Port <SSH port>
+    User <SSH username>
+    IdentityFile ~/.ssh/roaster_akshva_deploy
+    IdentitiesOnly yes
+```
+
+   Check the server's fingerprint on first connection: ED25519 `SHA256:H3DmgOhh1Cm/a1vJstHWGzb84eyn0t9WxXoqBF/O0sE`.
+
+5. **GitHub repository secrets** *(optional, only for deploying from GitHub Actions)* (Settings → Secrets and variables → Actions):
 
 | Secret | Value |
 |---|---|
@@ -51,7 +64,7 @@ Status as of 22 Dec 2026: steps 1–5 are done; 6 and 7 are waiting.
 | `DEPLOY_PORT` | SSH port from hPanel → SSH Access |
 | `DEPLOY_USER` | SSH username from hPanel → SSH Access |
 
-6. **Cron job** (hPanel → Advanced → Cron Jobs → Custom, every minute), after the first deploy:
+6. **Cron job** *(done; checked on 22 Dec 2026: a queued job was picked up within 30 seconds)* (hPanel → Advanced → Cron Jobs → Custom, every minute):
 
 ```
 /opt/alt/php84/usr/bin/php /home/<user>/apps/roaster/current/artisan schedule:run
@@ -95,10 +108,16 @@ After editing it on the server, run `/opt/alt/php84/usr/bin/php artisan optimize
 
 ## Each deploy
 
-`.github/workflows/deploy.yml` runs on every push to `main` (and can be started by hand from the Actions tab). `roaster.akshva.in` is the only site for now; once a separate production site exists, `main` deploys to staging and version tags to production.
+From the project folder, on a machine with the SSH alias above (Git Bash on Windows):
 
-1. **Build in GitHub Actions**, not on Hostinger: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
-2. **Upload** to `releases/<date>-<time>-<sha>` with `rsync` over SSH. `deploy/rsync-exclude.txt` lists what stays behind (`.env`, `storage/`, `node_modules/`, `tests/`, the prototype, docs).
+```bash
+bash deploy/deploy.sh
+```
+
+It deploys the committed code (`HEAD` of the current branch); uncommitted changes and the local `.env` are never uploaded.
+
+1. **Build** a clean copy of `HEAD` in a temporary folder: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`. Hostinger never builds anything.
+2. **Upload** it over SSH (`tar` stream) to `releases/<date>-<time>-<sha>`, leaving out `.env`, `storage/`, `node_modules/`, `tests/`, the prototype and docs.
 3. **Activate** with `deploy/activate.sh` on the server:
    1. link `.env` and `storage` to `shared/`, and `public/storage` to the uploads folder;
    2. `php artisan migrate --force`, then `php artisan optimize`, while the old release still serves visitors;
@@ -106,11 +125,13 @@ After editing it on the server, run `/opt/alt/php84/usr/bin/php artisan optimize
    4. on the first deploy, replace `public_html` with the link;
    5. `php artisan queue:restart`, so the next scheduled worker loads the new code;
    6. delete all but the newest 5 releases.
-4. **Check** that `https://roaster.akshva.in/up` responds. If it doesn't within 30 seconds, the workflow runs `deploy/rollback.sh`, which points `current` back at the previous release.
+4. **Check** that `https://roaster.akshva.in/up` responds. If it doesn't within 30 seconds, `deploy/rollback.sh` points `current` back at the previous release.
+
+The same steps can run on GitHub instead: add the step 5 secrets, then start the **deploy** workflow from the Actions tab (`.github/workflows/deploy.yml`, which uses `rsync`). It is manual-only, so merging to `main` doesn't deploy by itself.
 
 Migrations must work with both the old and new code (see [CONTRIBUTING.md](CONTRIBUTING.md)), because they run before the switch. A failed migration stops the deploy before the switch, so the live site is untouched.
 
-To roll back by hand, from the project folder: `ssh -p <port> <user>@<host> "bash -s" < deploy/rollback.sh`.
+To roll back by hand, from the project folder: `ssh roaster-akshva "bash -s" < deploy/rollback.sh`.
 
 ## Backups
 

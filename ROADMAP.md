@@ -13,7 +13,8 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
 - [x] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
 - [x] Hostinger site `roaster.akshva.in`: database, folders, production `.env`, deploy key, GitHub Actions deploy workflow with rollback
-- [ ] First deploy, cron job in hPanel, mailbox for outgoing email
+- [x] First deploy over SSH (`bash deploy/deploy.sh`) and cron job in hPanel; live at https://roaster.akshva.in
+- [ ] Mailbox for outgoing email, and the first Super admin account
 - [ ] Sentry for PHP and JavaScript
 - [ ] Get answers to the open questions in [PRD.md](PRD.md)
 
