@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $note
  * @property-read Employee $employee
  */
-#[Fillable(['employee_id', 'date', 'kind', 'note'])]
+#[Fillable(['employee_id', 'date', 'kind', 'note', 'created_by'])]
 class TimeOff extends Model
 {
     use BelongsToCompany;

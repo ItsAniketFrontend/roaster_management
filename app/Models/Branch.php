@@ -58,6 +58,12 @@ class Branch extends Model
         return $this->belongsToMany(Employee::class)->withPivot('is_primary')->withTimestamps();
     }
 
+    /** @return HasMany<Shift, $this> */
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class);
+    }
+
     /** @return HasMany<TradingHour, $this> */
     public function tradingHours(): HasMany
     {

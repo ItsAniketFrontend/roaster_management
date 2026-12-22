@@ -25,6 +25,12 @@ class BranchPolicy
         return $user->managesBranch($branch);
     }
 
+    /** Add, change and publish shifts on this branch's roster. */
+    public function manageRoster(User $user, Branch $branch): bool
+    {
+        return $user->managesBranch($branch);
+    }
+
     public function create(User $user): bool
     {
         return $user->isCompanyAdminOf($user->company_id);
