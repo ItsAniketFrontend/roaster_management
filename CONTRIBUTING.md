@@ -25,7 +25,7 @@ Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`.
 
 **PHP**
 - `declare(strict_types=1);`, typed properties, parameters and return types.
-- Format with Laravel Pint (`./vendor/bin/pint`).
+- Format with Laravel Pint (`composer lint`). PHPStan (Larastan) must pass (`composer types:check`).
 - Controllers stay thin: validate with a Form Request, authorise with a Policy, call an Action or the `app/Rostering` engine, return an Inertia page or Resource.
 - Business rules only in `app/Rostering`. Don't repeat a rule in a controller or in React.
 - Use enums (`app/Enums`) for statuses and kinds, never bare strings.
@@ -33,8 +33,8 @@ Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`.
 
 **TypeScript and React**
 - Strict TypeScript; no `any` without a comment explaining why.
-- ESLint and Prettier must pass.
-- Pages in `resources/js/Pages`, shared parts in `resources/js/Components`.
+- Vite+ lint (Oxlint) and format (Oxfmt) must pass: `npm run check`, fix with `npm run check:fix`.
+- Pages in `resources/js/pages`, shared parts in `resources/js/components` (shadcn/ui parts in `components/ui`).
 - Times: format with the helpers in `resources/js/lib/time.ts`, always in the branch time zone.
 - Every control reachable by keyboard, with a visible focus state and a label.
 
@@ -45,17 +45,14 @@ Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`.
 
 ## Tests
 
-- Pest for PHP, Vitest for TypeScript.
+- Pest for PHP; Vitest (through Vite+) for TypeScript once the first frontend tests are added.
 - Every rule in [BUSINESS_RULES.md](BUSINESS_RULES.md) has unit tests in `tests/Unit/Rostering`, including edge cases: overnight shifts, week boundaries, different time zones, closed days.
 - Every controller action has feature tests for: the happy path, validation errors, and a user from **another company** getting 403 or 404.
 - Run before pushing:
 
 ```bash
-./vendor/bin/pint --test
-./vendor/bin/pest
-npm run lint
-npm run types
-npm run test
+composer run ci:check   # npm run check, npm run types:check, then Pint, PHPStan and Pest
+npm run build
 ```
 
 ## Pull request checklist

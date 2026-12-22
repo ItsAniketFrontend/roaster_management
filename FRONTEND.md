@@ -6,8 +6,8 @@ The admin app and the employee PWA must feel **instant** and look **polished**. 
 
 | Concern | Choice |
 |---|---|
-| Framework | React 19 + TypeScript (strict), rendered through Inertia.js 2 |
-| Build | Vite, with code splitting per page |
+| Framework | React 19 + TypeScript (strict), rendered through Inertia.js 3 |
+| Build, lint, format | Vite+ (`vp`): Vite build with code splitting per page, Oxlint, Oxfmt |
 | Styling | Tailwind CSS 4, design tokens as CSS variables |
 | Components | shadcn/ui (Radix primitives) from the Laravel React starter kit, restyled with our tokens |
 | Icons | lucide-react, imported one icon at a time |

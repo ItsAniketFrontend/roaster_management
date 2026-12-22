@@ -55,3 +55,7 @@ Each entry records what was decided and why, so later changes start from the sam
 ## 12. Multiple branches in version 1
 **Decided:** People working across branches, and checks across branches, move from version 2 into version 1.
 **Why:** The first client, Delhi 6, has two branches (SR and Wanneroo), and their manager splits her week between them. Without this, a clash between her two branches couldn't be caught.
+## 13. Keep the starter kit's tooling
+**Decided:** Keep what the Laravel 13 React starter kit installs: Fortify for authentication, Wayfinder for typed routes in TypeScript, Vite+ (Oxlint and Oxfmt) for frontend lint and format instead of ESLint and Prettier, and Larastan for static analysis. Tests run on in-memory SQLite; development, CI setup and production use PostgreSQL.
+**Why:** These are the kit's defaults and are maintained with Laravel, so upgrades stay simple. Vite+ is much faster than ESLint and Prettier.
+**Watch:** SQLite tests can't catch PostgreSQL-only behaviour (`timestamptz`, exclusion constraints, `jsonb` queries). When the first such feature arrives, run the tests on PostgreSQL in CI.

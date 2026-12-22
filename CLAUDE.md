@@ -16,13 +16,21 @@ ShiftGrid is roster (shift scheduling) software: Laravel backend, Inertia + Reac
 
 ## Commands
 ```bash
-composer run dev          # Laravel, queue, Vite, Reverb
-./vendor/bin/pest         # PHP tests
-./vendor/bin/pint         # PHP formatting
-npm run lint && npm run types && npm run test
+composer run dev          # Laravel server, queue, logs and Vite together
+composer run ci:check     # everything CI runs: frontend lint/format, TypeScript, Pint, PHPStan, Pest
+composer test             # PHP only: Pint check, PHPStan, Pest
+php artisan test --filter=Name   # one test
+composer lint             # fix PHP formatting (Pint)
+npm run check:fix         # fix frontend lint and formatting (Vite+: Oxlint and Oxfmt)
+npm run types:check       # TypeScript
 npm run build             # also shows chunk sizes against the budgets
 php artisan migrate:fresh --seed   # reset local data to the prototype's roster
 ```
+
+On this Windows machine PHP, Composer and the Laravel installer come from Laravel Herd (`%USERPROFILE%\.config\herd\bin`); add it to `PATH` if `php` isn't found. Tests use in-memory SQLite (`phpunit.xml`); local development uses PostgreSQL.
+
+## Stack as installed
+Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui components in `resources/js/components/ui`, Fortify for authentication, Wayfinder for typed routes (`resources/js/routes`, `resources/js/actions`, generated, not committed), Vite+ for build, lint and format, Pest 5, Larastan (PHPStan).
 
 ## Rules for changes
 - Business rules live only in `app/Rostering`. Controllers, jobs and React call it; they never re-implement a rule.

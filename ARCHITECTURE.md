@@ -29,8 +29,8 @@ Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How t
 | Concern | Choice | Notes |
 |---|---|---|
 | Language | PHP 8.3+, TypeScript 5 | Strict types in both |
-| Framework | Laravel (current stable) | Use the official React starter kit as the base |
-| Pages | Inertia.js 2 + React 19 | Server routes and controllers, React views, no separate SPA router |
+| Framework | Laravel 13 | Built on the official React starter kit (Fortify authentication, Wayfinder typed routes) |
+| Pages | Inertia.js 3 + React 19 | Server routes and controllers, React views, no separate SPA router |
 | Styling | Tailwind CSS 4 | Design tokens from the prototype (Outfit font, cobalt theme) |
 | Drag and drop | dnd-kit | Roster grid |
 | Data fetching inside pages | Inertia partial reloads; TanStack Query only where a page polls or caches | |
@@ -44,8 +44,8 @@ Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How t
 | Web push | laravel-notification-channels/webpush | VAPID keys |
 | WhatsApp / SMS | Twilio (or Gupshup for India) via a notification channel | |
 | PWA | vite-plugin-pwa | Manifest, service worker, offline cache |
-| Tests | Pest, Laravel's test helpers; Vitest + Testing Library for React | |
-| Code style | Laravel Pint, ESLint, Prettier | Run in CI |
+| Tests | Pest 5, Laravel's test helpers; Vitest + Testing Library for React | |
+| Code style and static checks | Laravel Pint, Larastan (PHPStan), Vite+ (Oxlint, Oxfmt), TypeScript | Run in CI |
 | Errors and monitoring | Sentry, Laravel Pulse | |
 
 ## Application structure
@@ -73,10 +73,10 @@ app/
   Jobs/                  SendShiftReminders, RunAutoFill (for large rosters), ExportRoster
   Events/                RosterUpdated (broadcast on the branch channel)
 resources/js/
-  Pages/Admin/           Dashboard, Roster/Week, Roster/Day, People, Requests, Reports, Settings
-  Pages/App/             MyShifts, RequestLeave, AskCover, ClockIn, Availability
-  Components/roster/     Grid, ShiftChip, Timeline, CoverageRow, IssueList, ShiftDialog
-  Components/ui/         Buttons, dialogs, inputs, toasts
+  pages/admin/           Dashboard, Roster/Week, Roster/Day, People, Requests, Reports, Settings
+  pages/app/             MyShifts, RequestLeave, AskCover, ClockIn, Availability
+  components/roster/     Grid, ShiftChip, Timeline, CoverageRow, IssueList, ShiftDialog
+  components/ui/         shadcn/ui parts: buttons, dialogs, inputs, toasts
   lib/                   time formatting, API helpers
   types/                 TypeScript types generated from API resources
 ```
@@ -144,7 +144,7 @@ Notifications are queued. Each user chooses channels in their profile; the compa
 | Staging | Client demos and testing | Automatically from `main` |
 | Production | Live clients | From a version tag after staging sign-off |
 
-- CI (GitHub Actions) on every pull request: Pint, ESLint, TypeScript check, Pest, Vitest, build.
+- CI (GitHub Actions, `.github/workflows/tests.yml`) on every pull request and push to `main`: `composer run ci:check` (Vite+ lint and format, TypeScript, Pint, PHPStan, Pest) against a PostgreSQL service.
 - Hosting: Laravel Forge on a DigitalOcean or AWS server, or Laravel Cloud. Managed PostgreSQL and Redis.
 - Processes in production: PHP-FPM (Laravel Octane with FrankenPHP from scaling stage 3), Horizon (queues), the Laravel scheduler (cron every minute, on one server), Reverb. See [SCALABILITY.md](SCALABILITY.md) for when to split these across servers.
 - Zero-downtime deploys; migrations must stay compatible with the previous release.

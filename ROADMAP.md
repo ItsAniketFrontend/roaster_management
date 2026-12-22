@@ -4,10 +4,10 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 
 ## Phase 0: project setup
 - [x] Move `index.html`, `style.css`, `script.js` into `prototype/`
-- [ ] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
+- [x] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
 - [ ] PostgreSQL and Redis locally (Docker Compose or Laravel Herd)
-- [ ] Install Horizon, Reverb, spatie/laravel-permission, Pest
-- [ ] Pint, ESLint, Prettier and TypeScript checks; GitHub Actions running them plus tests
+- [ ] Install Horizon, Reverb, spatie/laravel-permission (Pest is already installed)
+- [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests against PostgreSQL
 - [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
 - [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
 - [ ] `Model::preventLazyLoading()` outside production; Horizon queues `critical`, `notifications`, `default`, `heavy` ([SCALABILITY.md](SCALABILITY.md))

@@ -22,20 +22,20 @@ ShiftGrid is a web-based employee shift scheduling (duty roster) system for busi
 | Notes for Claude Code | [CLAUDE.md](CLAUDE.md), slash commands in [.claude/commands/](.claude/commands/) |
 | Decisions made so far | [DECISIONS.md](DECISIONS.md) |
 
-The Laravel application has not been created yet. [ROADMAP.md](ROADMAP.md), phase 0, starts there.
+The Laravel application is set up from the official React starter kit (login, registration, profile settings). The roster features come next, in the order in [ROADMAP.md](ROADMAP.md).
 
 ## Technology
 
 | Layer | Choice |
 |---|---|
-| Backend | Laravel (current stable release), PHP 8.3+ |
-| Admin web app | Inertia.js + React + TypeScript + Tailwind CSS |
+| Backend | Laravel 13, PHP 8.4 |
+| Admin web app | Inertia.js 3 + React 19 + TypeScript + Tailwind CSS 4 |
 | Employee app | Progressive web app (PWA) in the same Laravel project |
 | Database | PostgreSQL 16 |
 | Queues and cache | Redis, Laravel Horizon |
 | Real-time updates | Laravel Reverb |
 | Notifications | Laravel Notifications: email, web push, WhatsApp/SMS |
-| Tests | Pest (PHP), Vitest (TypeScript) |
+| Tests and checks | Pest 5, PHPStan (Larastan), Pint; Vite+ lint and format, TypeScript |
 | Hosting | Laravel Forge on DigitalOcean or AWS, or Laravel Cloud |
 
 The reasons for each choice are in [DECISIONS.md](DECISIONS.md).
@@ -48,22 +48,25 @@ The prototype is the reference for screens and behaviour, not code to reuse dire
 
 ## Running the Laravel app
 
-This section will be filled in during phase 0. The expected steps:
-
 ```bash
 git clone https://github.com/ItsAniketFrontend/roaster_management.git
 cd roaster_management
 composer install
 npm install
-cp .env.example .env
+cp .env.example .env    # then set DB_PASSWORD
 php artisan key:generate
+createdb -U postgres shiftgrid
 php artisan migrate --seed
-composer run dev        # Laravel, queue worker, Vite and Reverb together
+composer run dev        # Laravel server, queue worker, logs and Vite together
 ```
 
-Requirements: PHP 8.3+, Composer 2, Node 20+, PostgreSQL 16, Redis 7.
+Requirements: PHP 8.4, Composer 2, Node 22+, PostgreSQL 16+. Redis 7 is needed once queues move off the database driver. On Windows, Laravel Herd provides PHP and Composer.
 
-## Repository layout (target)
+Tests don't need PostgreSQL; they use in-memory SQLite.
+
+Checks: `composer run ci:check` runs everything CI runs.
+
+## Repository layout
 
 ```
 app/                 Laravel application code (see ARCHITECTURE.md)
