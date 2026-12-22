@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\EmployeeApp\MyRequestsController;
+use App\Http\Controllers\EmployeeApp\MyShiftsController;
 use App\Http\Controllers\People\EmployeeController;
 use App\Http\Controllers\People\InvitationController;
+use App\Http\Controllers\Requests\LeaveRequestController;
 use App\Http\Controllers\Roster\RosterController;
 use App\Http\Controllers\Roster\ShiftController;
 use App\Http\Controllers\Roster\TimeOffController;
@@ -36,6 +39,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('people/{employee}/archive', [EmployeeController::class, 'archive'])->name('people.archive');
     Route::post('people/{employee}/restore', [EmployeeController::class, 'restore'])->name('people.restore');
     Route::post('people/{employee}/invitation', [InvitationController::class, 'store'])->name('people.invite');
+
+    // Requests (LeaveRequestPolicy).
+    Route::get('requests', [LeaveRequestController::class, 'index'])->name('requests.index');
+    Route::post('leave-requests/{leaveRequest}/approve', [LeaveRequestController::class, 'approve'])->name('leave-requests.approve');
+    Route::post('leave-requests/{leaveRequest}/decline', [LeaveRequestController::class, 'decline'])->name('leave-requests.decline');
+
+    // Employee app: only the signed-in person's own data.
+    Route::prefix('app')->name('app.')->group(function () {
+        Route::get('/', [MyShiftsController::class, 'index'])->name('home');
+        Route::get('requests', [MyRequestsController::class, 'index'])->name('requests');
+        Route::post('leave-requests', [MyRequestsController::class, 'store'])->middleware('throttle:20,1')->name('leave-requests.store');
+        Route::post('leave-requests/{leaveRequest}/cancel', [MyRequestsController::class, 'cancel'])->name('leave-requests.cancel');
+    });
 });
 
 // Invite links: open to guests; the token is the proof.

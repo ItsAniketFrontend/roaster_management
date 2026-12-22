@@ -1,13 +1,28 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
-import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import EmployeeLayout from '@/layouts/employee-layout';
 import { startErrorTracking } from '@/lib/error-tracking';
-import SettingsLayout from '@/layouts/settings/layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'ShiftGrid';
+
+// The admin layouts (sidebar, menus, tooltips) are their own chunks, so the
+// employee app at /app never downloads them (FRONTEND.md, PWA budget). Outside
+// /app the download starts now, alongside the page's chunk, not after it.
+const loadAppLayout = () => import('@/layouts/app-layout');
+const loadSettingsLayout = () => import('@/layouts/settings/layout');
+const AppLayout = lazy(loadAppLayout);
+const SettingsLayout = lazy(loadSettingsLayout);
+
+if (!window.location.pathname.startsWith('/app')) {
+    void loadAppLayout();
+
+    if (window.location.pathname.startsWith('/settings')) {
+        void loadSettingsLayout();
+    }
+}
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -15,6 +30,8 @@ void createInertiaApp({
         switch (true) {
             case name.startsWith('auth/'):
                 return AuthLayout;
+            case name.startsWith('app/'):
+                return EmployeeLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
@@ -24,10 +41,10 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
-                {app}
+            <>
+                <Suspense fallback={null}>{app}</Suspense>
                 <Toaster />
-            </TooltipProvider>
+            </>
         );
     },
     progress: {

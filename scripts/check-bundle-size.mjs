@@ -2,7 +2,8 @@
 // budgets in FRONTEND.md. Run after `npm run build`: `npm run size`.
 //
 // First load of a page = the app entry and everything it imports statically,
-// plus the page's own chunk and its static imports, plus the global stylesheet
+// plus the page's own chunk and its static imports, plus the lazy admin layout
+// for admin pages, plus the global stylesheet
 // and the font-face CSS (each file counted once). Font files themselves are
 // not counted: they are cached and shared by every page.
 // Sizes are gzip, as the browser downloads them.
@@ -74,11 +75,36 @@ if (
 let failed = false;
 const rows = [];
 
+// The admin layouts are lazy chunks (resources/js/app.tsx) that a page outside
+// /app and /auth loads on its first visit, so they count towards its budget.
+function layoutsFor(page) {
+    const name = page.replace('resources/js/pages/', '');
+
+    if (name.startsWith('app/') || name.startsWith('auth/')) {
+        return [];
+    }
+
+    return name.startsWith('settings/')
+        ? [
+              'resources/js/layouts/app-layout.tsx',
+              'resources/js/layouts/settings/layout.tsx',
+          ]
+        : ['resources/js/layouts/app-layout.tsx'];
+}
+
 for (const page of pages) {
     const js = new Set();
     const css = new Set();
     collect(ENTRY, js, css);
     collect(page, js, css);
+    layoutsFor(page).forEach((layout) => {
+        if (!manifest[layout]) {
+            console.error(`The manifest is missing ${layout}.`);
+            process.exit(1);
+        }
+
+        collect(layout, js, css);
+    });
     STYLES.forEach((key) => css.add(manifest[key].file));
     Object.keys(manifest)
         .filter((key) => key.startsWith('_fonts-') && key.endsWith('.css'))

@@ -1,6 +1,8 @@
+import { TooltipProvider } from '@/components/ui/tooltip';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
+/** The admin app's layout; loaded as its own chunk (resources/js/app.tsx). */
 export default function AppLayout({
     breadcrumbs = [],
     children,
@@ -9,8 +11,10 @@ export default function AppLayout({
     children: React.ReactNode;
 }) {
     return (
-        <AppLayoutTemplate breadcrumbs={breadcrumbs}>
-            {children}
-        </AppLayoutTemplate>
+        <TooltipProvider delayDuration={0}>
+            <AppLayoutTemplate breadcrumbs={breadcrumbs}>
+                {children}
+            </AppLayoutTemplate>
+        </TooltipProvider>
     );
 }
