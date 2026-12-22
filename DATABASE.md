@@ -70,11 +70,12 @@ Laravel's default table, plus:
 | Column | Type | Notes |
 |---|---|---|
 | company_id | fk, null | Null only for platform admins |
+| is_platform_admin | boolean | Our own team; default false. Not a role, because role assignments always belong to a company |
 | phone | string, null | |
 | notification_prefs | json | Channels the user wants |
 | last_seen_at | timestamp, null | |
 
-Roles come from spatie/laravel-permission (`company_admin`, `branch_manager`, `employee`, `platform_admin`), with `company_id` as the team key.
+Roles come from spatie/laravel-permission in teams mode, with `company_id` as the team key (tables `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`). The three roles `company_admin` (shown as "Super admin"), `branch_manager` and `employee` are created by a migration with `company_id` null, so every company shares them; `model_has_roles.company_id` records which company a user holds a role in. Names are in `App\Enums\Role`. Each request sets the current company with `setPermissionsTeamId()` (middleware, phase 1).
 
 ### branch_user
 Which branches a branch manager manages. `branch_id`, `user_id`; unique pair.

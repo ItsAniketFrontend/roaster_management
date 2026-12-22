@@ -43,7 +43,7 @@ Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How t
 | Live updates | Polling every 20 seconds while the page is visible | *(VPS)* Laravel Reverb + Echo |
 | File storage | Local private disk on the server | *(later)* S3-compatible storage, same `Storage` calls |
 | Auth | Laravel's starter kit auth (session) for web; Sanctum tokens for `/api/v1` | |
-| Roles and permissions | spatie/laravel-permission | Roles are scoped to a company |
+| Roles and permissions | spatie/laravel-permission (teams mode, team = company) | Roles are shared; each assignment belongs to one company. Platform admin is a user flag |
 | Audit log | spatie/laravel-activitylog | Version 2 |
 | Excel / PDF | maatwebsite/excel, barryvdh/laravel-dompdf | |
 | Web push | laravel-notification-channels/webpush | VAPID keys |

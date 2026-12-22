@@ -71,3 +71,7 @@ Each entry records what was decided and why, so later changes start from the sam
 ## 15. No public sign-up
 **Decided:** Fortify's registration feature is off: no "Sign up" link, and `/register` returns 404. The Super admin adds people, and they get access through invites ([PRD.md](PRD.md), Staff).
 **Why:** ShiftGrid holds a company's staff and roster data, so strangers must not be able to create accounts on the live site.
+
+## 16. Roles per company; platform admin is a flag
+**Decided:** spatie/laravel-permission runs in teams mode with `company_id` as the team. The three company roles are shared by all companies and created by a migration, and each assignment records its company. Platform admin is `users.is_platform_admin`, not a role.
+**Why:** The same person can be a branch manager in one company and an employee in another, and a role given in one company must never apply in another. The package requires every assignment to have a company, which platform admins don't have.
