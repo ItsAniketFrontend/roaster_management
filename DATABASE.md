@@ -1,6 +1,6 @@
 # Database design
 
-MySQL 8 (or MariaDB, whichever Hostinger provides), InnoDB, `utf8mb4`, connection time zone UTC. Every table has `id` (bigint), `created_at` and `updated_at` unless noted. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
+MariaDB 12.3 (Hostinger's engine; MySQL-compatible), InnoDB, `utf8mb4`, connection time zone UTC. Every table has `id` (bigint), `created_at` and `updated_at` unless noted. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
 
 ## Relationships
 

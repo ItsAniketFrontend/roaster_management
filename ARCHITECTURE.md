@@ -38,7 +38,7 @@ Frontend design and performance budgets are in [FRONTEND.md](FRONTEND.md). How t
 | Styling | Tailwind CSS 4 | Design tokens from the prototype (Outfit font, cobalt theme) |
 | Drag and drop | dnd-kit | Roster grid |
 | Data fetching inside pages | Inertia partial reloads; Inertia `usePoll` for live updates | |
-| Database | MySQL 8 (or the MariaDB version Hostinger provides) | UTC `datetime` for shift times; `utf8mb4` |
+| Database | MariaDB 12.3 (what Hostinger runs), Laravel's `mariadb` driver | UTC `datetime` for shift times; `utf8mb4` |
 | Cache, queues, sessions | Database driver | *(VPS)* Redis 7 and Horizon |
 | Live updates | Polling every 20 seconds while the page is visible | *(VPS)* Laravel Reverb + Echo |
 | File storage | Local private disk on the server | *(later)* S3-compatible storage, same `Storage` calls |

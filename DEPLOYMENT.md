@@ -1,52 +1,53 @@
 # Deployment: Hostinger Cloud hosting
 
-ShiftGrid runs on Hostinger Cloud hosting for now. This plan gives us PHP, MySQL, cron jobs, SSH and free SSL. It does **not** give us PostgreSQL, Redis, Node.js builds we can rely on, or processes that keep running (queue daemons, WebSocket servers). The app is set up to work within that; see [SCALABILITY.md](SCALABILITY.md), stage 1, and the move to a VPS at stage 2.
+ShiftGrid runs on Hostinger Cloud hosting for now, at **https://roaster.akshva.in**. This plan gives us PHP, MySQL, cron jobs, SSH and free SSL. It does **not** give us PostgreSQL, Redis, Node.js builds we can rely on, or processes that keep running (queue daemons, WebSocket servers). The app is set up to work within that; see [SCALABILITY.md](SCALABILITY.md), stage 1, and the move to a VPS at stage 2.
 
 ## Check on the actual plan first
 
-Before the first deploy, confirm each of these in hPanel and note the answer here:
+Checked over SSH on 22 Dec 2026:
 
-| Check | Where | Answer |
-|---|---|---|
-| PHP 8.4 can be selected | Advanced → PHP Configuration | |
-| PHP extensions: `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `gmp`, `sodium`, `openssl`, `zip`, `gd`, `fileinfo` | PHP Configuration → PHP extensions | |
-| Database engine and version (MySQL 8 or MariaDB) | Databases → phpMyAdmin, server version | |
-| SSH access is on | Advanced → SSH Access | |
-| Cron can run every minute | Advanced → Cron Jobs | |
-| Symlinks are allowed in the home folder | Test over SSH: `ln -s` | |
-| PHP CLI path for the chosen version | SSH: `which php`, `php -v` | |
+| Check | Answer |
+|---|---|
+| PHP 8.4 | Available: 8.4.29 at `/opt/alt/php84/usr/bin/php`. **The plain `php` command is 8.3**, so cron and deploy commands use the full 8.4 path. The website's PHP version is set per domain in hPanel → Advanced → PHP Configuration: choose 8.4 for `roaster.akshva.in`. |
+| PHP extensions | `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `gmp`, `openssl`, `zip`, `gd`, `fileinfo`, `curl`, `iconv`, `pcntl` present. `sodium` is missing, but no installed package requires it. |
+| CLI limits | `memory_limit` 2048M, no execution time limit |
+| Database | **MariaDB 12.3.4**, `utf8mb4_unicode_ci`, time zone UTC, 75 connections per user. Laravel driver `mariadb`. |
+| SSH | On; the deploy key `roaster_akshva_deploy` (ED25519) is added. Host key fingerprint `SHA256:H3DmgOhh1Cm/a1vJstHWGzb84eyn0t9WxXoqBF/O0sE`. |
+| Cron | Set in hPanel → Advanced → Cron Jobs (no `crontab` command over SSH) |
+| Symlinks | Work; other sites on this account already point `public_html` at a release folder. |
+| Node.js | Not available; assets are built in GitHub Actions. |
+| Shared plan | Other sites run on the same account (akshva.in, interior, solar and others) and share the plan's CPU, memory and process limits. |
 
-If the database is MariaDB, set `DB_CONNECTION=mariadb` and change the CI service in `.github/workflows/tests.yml` to the same MariaDB version.
+The server's IP, SSH port and username are kept in GitHub secrets and the local SSH config, not in this repository.
 
 ## One-time setup
 
-1. **Domains:** the production domain (e.g. `app.example.com`) and a staging subdomain (e.g. `staging.example.com`), each with SSL turned on.
-2. **Databases:** one MySQL database and user for production, another for staging. Use long random passwords.
+1. **Domains:** `roaster.akshva.in` is created; turn on SSL for it in hPanel. A staging subdomain (e.g. `staging-roaster.akshva.in`, with its own database) can be added later the same way.
+2. **Databases:** `<user>_roaster` with user `<user>_akshva_roaster` is created. Use a long random password, kept only in `shared/.env` on the server. A staging site gets its own database and user.
 3. **PHP:** select 8.4 and turn on the extensions above. Set `memory_limit` to at least 256M and `upload_max_filesize` to 10M.
 4. **SSH:** turn on SSH access and add the public half of a deploy key made only for GitHub Actions. Store the private half, host, port and user as GitHub repository secrets (`DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`).
-5. **Folders** (one set per domain), so each deploy can switch over in one step:
+5. **Folders**, matching the layout the other apps on this account use, so each deploy can switch over in one step:
 
 ```
-~/domains/app.example.com/
-  shiftgrid/
-    releases/<git-sha>/    one folder per deploy
-    shared/.env            production settings, never in git
-    shared/storage/        uploads, logs, cache files; kept between deploys
-    current -> releases/<git-sha>
-  public_html -> shiftgrid/current/public
+~/apps/roaster/
+  releases/<date>-<git-sha>/   one folder per deploy
+  shared/.env                  production settings, never in git
+  shared/storage/              uploads, logs, cache files; kept between deploys
+  current -> releases/<date>-<git-sha>
+~/domains/roaster.akshva.in/public_html -> ~/apps/roaster/current/public
 ```
 
-   If Hostinger won't let `public_html` be a symlink, keep `public_html` as a folder containing only an `.htaccess` that rewrites every request to `../shiftgrid/current/public`, and test it before go-live.
+   Hostinger created `public_html` with a placeholder `default.php`; it is replaced by the symlink on the first deploy.
 
 6. **Cron job** (Advanced → Cron Jobs), every minute, using the PHP CLI path found above:
 
 ```
-* * * * * cd ~/domains/app.example.com/shiftgrid/current && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /home/<user>/apps/roaster/current && /opt/alt/php84/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
    The scheduler starts the queue worker each minute and runs reminders and clean-up ([SCALABILITY.md](SCALABILITY.md), Queues).
 
-7. **Email:** create a mailbox such as `no-reply@example.com` in hPanel and use its SMTP settings.
+7. **Email:** create a mailbox such as `no-reply@akshva.in` in hPanel and use its SMTP settings.
 
 ## Production `.env`
 
@@ -55,12 +56,12 @@ Values that differ from `.env.example`:
 ```
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://app.example.com
+APP_URL=https://roaster.akshva.in
 
-DB_CONNECTION=mysql          # or mariadb
-DB_HOST=localhost            # as shown in hPanel
-DB_DATABASE=u123456789_shiftgrid
-DB_USERNAME=u123456789_shiftgrid
+DB_CONNECTION=mariadb
+DB_HOST=localhost
+DB_DATABASE=<user>_roaster
+DB_USERNAME=<user>_akshva_roaster
 DB_PASSWORD=...
 
 SESSION_DRIVER=database
@@ -74,9 +75,9 @@ MAIL_MAILER=smtp
 MAIL_HOST=smtp.hostinger.com
 MAIL_PORT=465
 MAIL_SCHEME=smtps
-MAIL_USERNAME=no-reply@example.com
+MAIL_USERNAME=no-reply@akshva.in
 MAIL_PASSWORD=...
-MAIL_FROM_ADDRESS=no-reply@example.com
+MAIL_FROM_ADDRESS=no-reply@akshva.in
 
 LOG_CHANNEL=daily
 ```
@@ -94,7 +95,7 @@ Done by a GitHub Actions workflow (`.github/workflows/deploy.yml`, to be written
 5. **Switch:** point `current` at the new release in one step (`ln -sfn`). Visitors move to the new version immediately; nobody sees a half-uploaded site.
 6. **Restart the worker:** `php artisan queue:restart`, so the next scheduled worker loads the new code.
 7. **Clean up:** keep the last 5 releases, delete older ones.
-8. **Check:** `curl -fsS https://app.example.com/up`. If it fails, point `current` back at the previous release.
+8. **Check:** `curl -fsS https://roaster.akshva.in/up`. If it fails, point `current` back at the previous release.
 
 Migrations must work with both the old and new code (see [CONTRIBUTING.md](CONTRIBUTING.md)), because step 4 runs before step 5.
 

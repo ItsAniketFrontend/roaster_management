@@ -5,7 +5,7 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 ## Phase 0: project setup
 - [x] Move `index.html`, `style.css`, `script.js` into `prototype/`
 - [x] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
-- [ ] MySQL 8 locally (same engine and version as Hostinger)
+- [ ] MariaDB 12.3 locally (same engine and version as Hostinger)
 - [ ] Install spatie/laravel-permission (Pest is already installed; Horizon and Reverb wait for the VPS stage)
 - [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests
 - [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))

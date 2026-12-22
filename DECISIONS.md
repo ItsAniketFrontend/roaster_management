@@ -65,4 +65,5 @@ Each entry records what was decided and why, so later changes start from the sam
 **Replaces:** entry 4 (PostgreSQL), the `timestamptz` part of entry 6, the Redis part of entry 11, and the PostgreSQL parts of entry 13.
 **Why:** This is the hosting already in use. It costs little and covers the first clients. Cloud hosting provides no PostgreSQL, Redis or long-running processes, so the design must work without them.
 **Trade-offs accepted:** Notifications can wait up to about a minute. Other managers see roster changes within 20 seconds, not instantly. "No overlapping shifts" is enforced in code under a row lock rather than by the database. Plan limits on CPU, memory and processes cap how many clients fit.
+**Update (22 Dec 2026):** Hostinger's database is MariaDB 12.3, so the app uses Laravel's `mariadb` driver and CI tests against MariaDB 12.3.
 **Revisit when:** any trigger in [SCALABILITY.md](SCALABILITY.md), stage 1 is reached. Then move to a VPS and switch on Redis, Horizon and Reverb through `.env`. The code is written against Laravel's interfaces so that the move needs no code changes. Stay on MySQL on the VPS to avoid a database migration.

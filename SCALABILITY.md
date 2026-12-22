@@ -51,7 +51,7 @@ Move up a stage because monitoring shows a need, not in advance. Moving from sta
 
 ## Database
 
-- **Engine:** MySQL 8, or MariaDB if that's what Hostinger provides (check in hPanel; use the matching Laravel driver and the same engine in CI). InnoDB, `utf8mb4`, connection time zone UTC.
+- **Engine:** MariaDB 12.3, as on Hostinger, with Laravel's `mariadb` driver; CI uses the same version. InnoDB, `utf8mb4`, connection time zone UTC. Hostinger allows 75 connections per database user; short requests keep well under it.
 - **Indexes** (see [DATABASE.md](DATABASE.md)): `shifts (company_id, branch_id, roster_date)`, `shifts (employee_id, starts_at)` for rest and overlap checks, `leave_requests (company_id, status)`, `attendance_records (company_id, branch_id, clock_in_at)`. Check every new query with `EXPLAIN` on seeded production-sized data.
 - **Overlap checks:** MySQL can't enforce "no overlapping shifts" in the schema, so `app/Rostering` checks it inside a transaction that first locks the employee's row (`lockForUpdate`). Two managers saving at once are handled one after the other.
 - **Read replica** (stage 4): Laravel's `read`/`write` connection config, with `sticky => true` so a user reads their own writes. Reports and exports read from the replica.

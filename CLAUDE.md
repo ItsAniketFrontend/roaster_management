@@ -27,7 +27,7 @@ npm run build             # also shows chunk sizes against the budgets
 php artisan migrate:fresh --seed   # reset local data to the prototype's roster
 ```
 
-On this Windows machine PHP, Composer and the Laravel installer come from Laravel Herd (`%USERPROFILE%\.config\herd\bin`); add it to `PATH` if `php` isn't found. Tests use in-memory SQLite (`phpunit.xml`); local development and production use MySQL.
+On this Windows machine PHP, Composer and the Laravel installer come from Laravel Herd (`%USERPROFILE%\.config\herd\bin`); add it to `PATH` if `php` isn't found. Tests use in-memory SQLite (`phpunit.xml`); local development, CI and production use MariaDB 12.3 (Hostinger's engine).
 
 ## Stack as installed
 Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui components in `resources/js/components/ui`, Fortify for authentication, Wayfinder for typed routes (`resources/js/routes`, `resources/js/actions`, generated, not committed), Vite+ for build, lint and format, Pest 5, Larastan (PHPStan).

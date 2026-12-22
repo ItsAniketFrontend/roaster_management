@@ -32,7 +32,7 @@ The Laravel application is set up from the official React starter kit (login, re
 | Backend | Laravel 13, PHP 8.4 |
 | Admin web app | Inertia.js 3 + React 19 + TypeScript + Tailwind CSS 4 |
 | Employee app | Progressive web app (PWA) in the same Laravel project |
-| Database | MySQL 8 (or Hostinger's MariaDB) |
+| Database | MariaDB 12.3 (Hostinger's engine) |
 | Queues and cache | Database driver, worker run by cron (Redis and Horizon once on a VPS) |
 | Real-time updates | Polling every 20 seconds (Laravel Reverb once on a VPS) |
 | Notifications | Laravel Notifications: email, web push, WhatsApp/SMS |
@@ -61,9 +61,9 @@ php artisan migrate --seed
 composer run dev        # Laravel server, queue worker, logs and Vite together
 ```
 
-Requirements: PHP 8.4, Composer 2, Node 22+, MySQL 8. On Windows, Laravel Herd provides PHP and Composer.
+Requirements: PHP 8.4, Composer 2, Node 22+, MariaDB 12.3. On Windows, Laravel Herd provides PHP and Composer.
 
-Tests don't need MySQL; they use in-memory SQLite.
+Tests don't need MariaDB; they use in-memory SQLite.
 
 Checks: `composer run ci:check` runs everything CI runs.
 
