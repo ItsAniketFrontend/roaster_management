@@ -9,6 +9,7 @@ use Database\Factories\BranchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,12 @@ class Branch extends Model
     public function minStaff(): int
     {
         return $this->min_staff ?? (int) $this->company->setting('min_staff');
+    }
+
+    /** @return BelongsToMany<Employee, $this> */
+    public function employees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class)->withPivot('is_primary')->withTimestamps();
     }
 
     /** @return HasMany<TradingHour, $this> */
