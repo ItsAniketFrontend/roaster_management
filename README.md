@@ -8,7 +8,8 @@ ShiftGrid is a web-based employee shift scheduling (duty roster) system for busi
 
 | Item | Status |
 |---|---|
-| Clickable prototype (`index.html`, `style.css`, `script.js`) | Done. Plain HTML/CSS/JS, no backend. Holds the real roster for 21–27 Dec 2026 (13 staff). |
+| First client | Delhi 6, a restaurant with two branches: SR and Wanneroo |
+| Clickable prototype (`index.html`, `style.css`, `script.js`) | Done. Plain HTML/CSS/JS, no backend. Holds Delhi 6's real roster for 21–27 Dec 2026 (13 staff). |
 | Product requirements | [PRD.md](PRD.md) |
 | Technical design | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Visual design and frontend speed | [FRONTEND.md](FRONTEND.md) |

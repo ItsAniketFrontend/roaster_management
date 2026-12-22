@@ -134,7 +134,7 @@ One per branch per week.
 | roster_date | date | Local day the shift belongs to |
 | starts_at, ends_at | timestamptz, null | Null for `duty` |
 | break_minutes | smallint | Unpaid break, default 0 |
-| duty_label | string, null | For `duty`, e.g. "SR" |
+| duty_label | string, null | For `duty`, e.g. "Training" or "Manager on duty" |
 | note | string, null | e.g. "kitchen" |
 | shift_template_id | fk, null | Template it came from |
 | created_by, updated_by | fk users | |
@@ -209,6 +209,7 @@ Created by spatie/laravel-activitylog. Records who changed which shift, roster o
 
 `DatabaseSeeder` creates:
 - a platform admin
-- the demo company, with one branch (`Australia/Perth`, trading Mon–Thu and Sun 9am–10pm, Fri–Sat 9am–11pm)
-- the 13 staff and the 21–27 Dec 2026 roster from the prototype, so the Laravel app can be checked against it screen by screen
+- the company **Delhi 6** (restaurant, currency AUD), with two branches: **SR** and **Wanneroo**, both `Australia/Perth` until confirmed (PRD open question 10)
+- trading hours from the roster sheet: Mon–Thu and Sun 9am–10pm, Fri–Sat 9am–11pm, on the branch the sheet belongs to (PRD open question 9)
+- the 13 staff and the 21–27 Dec 2026 roster from the prototype, so the Laravel app can be checked against it screen by screen. The 12 team members belong to the sheet's branch; Garima is assigned to both branches, and her "SR" and "Wanneroo" days are seeded as duties at those branches
 - the templates Opening 8:30am–3:30pm, Midday 10:30am–3:30pm, Closing 3:30pm to 30 minutes after closing

@@ -7,7 +7,8 @@ Numbers below are **defaults**. Each company can change them in settings.
 ## Definitions
 
 - **Shift:** one person working at one branch from a start time to an end time, with an optional unpaid break. It belongs to the local date it starts on (`roster_date`).
-- **Duty:** an all-day assignment with a label and no hours, e.g. "SR". It counts as working that day but adds no hours and no staff to coverage.
+- **Duty:** an all-day assignment with a label and no hours, e.g. "Training". It counts as working that day but adds no hours and no staff to coverage. A duty can belong to a branch, e.g. "Manager on duty at SR" when no hours are set (see [PRD.md](PRD.md), open question 11).
+- **Branch:** one restaurant or site. The first client, Delhi 6, has two: SR and Wanneroo. Every shift and duty belongs to exactly one branch.
 - **Paid hours** = end − start − unpaid break.
 - **Trading hours:** when a branch is open on a given date. A holiday's own hours replace the weekday's.
 - **On the floor:** someone whose shift covers the whole of a 30-minute slot. Breaks are ignored, because their timing isn't recorded.
@@ -30,6 +31,16 @@ Each check returns an issue with a code, a severity and a message. **Block** sto
 
 Notes:
 - `SHORT_REST` compares with the previous and next shift, including those in neighbouring weeks and at other branches.
+
+## People who work at more than one branch
+
+- Each branch has its own roster. A person appears on every branch roster they are assigned to.
+- On one branch's roster, the person's shifts and duties at other branches show in their row, greyed out with the branch code (e.g. "SR"), and can't be edited there. Clicking one opens that branch's roster.
+- `OVERLAP`, `DOUBLE_SHIFT`, `SHORT_REST` and `OVER_MAX_HOURS` count shifts at all branches. A person can't be put on two branches at overlapping times.
+- Coverage counts only the branch's own shifts: someone at SR doesn't count towards Wanneroo's staff on the floor.
+- Auto-fill only picks people assigned to the branch, and treats their shifts elsewhere as busy time.
+- Leave and availability apply to the person, so they affect every branch.
+- Hours and wages reports can be split by branch; a person's weekly total includes all branches.
 - Pending leave is not an issue, but the cell shows "Leave requested" so the manager knows.
 - A warning cannot be dismissed. It stays until the roster changes so the rule is met. Managers can still publish with warnings (see Publishing).
 

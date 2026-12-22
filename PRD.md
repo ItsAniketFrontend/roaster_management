@@ -15,6 +15,8 @@ Businesses with 20 to 100+ hourly staff (stores, restaurants, hotels, clinics, s
 
 A roster system where a manager builds the week on a drag-and-drop grid, the system flags every clash and staffing gap as it happens, and staff receive their roster, request leave, swap shifts and clock in from their phones.
 
+**First client:** Delhi 6, a restaurant with two branches, SR and Wanneroo, about 13 staff. Their current Excel roster is loaded in the prototype.
+
 It is sold as **customised** software: each client gets their own trading hours, shift templates, staffing minimums, rest rules, leave types and branding.
 
 ## Who uses it
@@ -36,6 +38,8 @@ Release details and order are in [ROADMAP.md](ROADMAP.md). "Prototype" means the
 - Company profile: name, logo, currency, week start day, time zone.
 - Branches with address, time zone and trading hours for each weekday, including closed days.
 - Public holidays with optional special trading hours. *(prototype: labels only)*
+- Staff who work at more than one branch. Each branch has its own roster; a person's shifts at other branches appear in their row, greyed out and read-only, and every check (overlap, rest, maximum hours) counts all branches. Needed from the start because the first client's manager splits her week between SR and Wanneroo.
+- Branch switcher in the top bar, plus a combined "All branches" view for company admins.
 
 **Staff**
 - Add, edit and archive staff: name, phone, email, position, colour, hourly rate, maximum hours a week (optional), which branches they work at. *(prototype)*
@@ -45,7 +49,7 @@ Release details and order are in [ROADMAP.md](ROADMAP.md). "Prototype" means the
 **Roster**
 - Weekly grid, one row per person, one column per day. *(prototype)*
 - Add a shift from a template (opening, midday, closing) or with custom start, end and break. *(prototype)*
-- All-day duties with a label, e.g. "SR" or "Wanneroo". *(prototype)*
+- All-day duties with a label and no hours, e.g. "Training". *(prototype; it currently shows Garima's SR and Wanneroo days as duties, which will become entries at those branches)*
 - Notes on a shift, e.g. "kitchen", "chat section". *(prototype)*
 - Mark a day as "Day off" or "Unavailable". *(prototype)*
 - Drag a shift to move it; drop it on another shift to swap the two. *(prototype)*
@@ -73,11 +77,10 @@ Release details and order are in [ROADMAP.md](ROADMAP.md). "Prototype" means the
 **Dashboard** *(prototype)*
 - Who is rostered today, who is on now, short-staffed periods, issues, waiting requests, wages this week.
 
-### Version 2: attendance and multiple branches
+### Version 2: attendance and reports
 - Clock in and out from the PWA, checked against the branch's location and radius; optional QR code at the branch and selfie photo.
 - Timesheets: rostered hours against actual hours, late arrivals, early finishes, missed clock-ins.
 - Manager approves timesheets each week.
-- Staff who work at several branches; one roster per branch, with clashes checked across all branches.
 - Reports: hours per person, wages by branch, day and person, overtime, attendance.
 - Audit log of every roster change and who made it.
 
@@ -105,7 +108,7 @@ Release details and order are in [ROADMAP.md](ROADMAP.md). "Prototype" means the
 
 These come from the first client's roster and need answers before building the related parts.
 
-1. What do "SR" and "Wanneroo" mean in Garima's row: branches, sections, or something else? The prototype treats them as all-day duties.
+1. ~~What do "SR" and "Wanneroo" mean in Garima's row?~~ **Answered:** they are the two branches of the client's restaurant, Delhi 6. Garima's cells say which branch she manages that day.
 2. Are Friday and Saturday 9am–11pm every week, or only on 25 and 26 December?
 3. What minimum rest between shifts does the client need? The prototype uses 10 hours.
 4. How many staff must be on the floor at once, and does it change during the day?
@@ -113,3 +116,7 @@ These come from the first client's roster and need answers before building the r
 6. Does the client need penalty rates (e.g. an Australian award) in version 1, or only a wage estimate?
 7. What do the red, blue and green name colours on the client's sheet mean?
 8. Pricing: per company, per branch or per employee per month? This affects how billing is built.
+9. Which branch is the 21–27 Dec roster sheet for, SR or Wanneroo? Does the other branch have its own sheet, and can we get it?
+10. What does "SR" stand for (the full branch name), and what are each branch's address and trading hours? Are both in Perth (`Australia/Perth`)?
+11. On Garima's SR and Wanneroo days, does she work set hours, or is she simply "at that branch all day"?
+12. Do other staff move between the two branches, or only Garima?

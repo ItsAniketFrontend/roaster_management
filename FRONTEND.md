@@ -53,7 +53,8 @@ Shift colours (same in both modes, text colour chosen for contrast):
 | Morning | `#ffc53d` | `#241a00` | Starts before 10am |
 | Midday | `#ff8f6b` | `#2b0f04` | Starts 10am–3pm |
 | Evening | `#5b3df5` | `#ffffff` | Starts 3pm or later |
-| Duty | `#dfe3ff` / dark `#26306e` | `#1a28a8` / dark `#e3e6ff` | All-day duty such as "SR" |
+| Duty | `#dfe3ff` / dark `#26306e` | `#1a28a8` / dark `#e3e6ff` | All-day duty such as "Training" |
+| Other branch | `--soft` with a dashed `--line` border | `--muted` | The person's shift at another branch, read-only, with the branch code |
 | Unavailable | `#22242d` / dark `#3a3e4c` | `#ffffff` | Unavailable or day off |
 
 Every text and background pair must meet WCAG AA contrast (4.5:1 for text). Check new colours before adding them.
@@ -71,6 +72,7 @@ Every text and background pair must meet WCAG AA contrast (4.5:1 for text). Chec
 - Respect `prefers-reduced-motion`: turn off movement, keep fades.
 
 ### Key screens
+- **Branch switcher:** in the top bar (e.g. "Delhi 6 · Wanneroo"), remembered per user; company admins also get "All branches".
 - **Roster week grid:** sticky header row (days, trading hours, holiday name) and sticky first column (people). Coverage row at the bottom, red cells for short periods. Shift chips show time, break and note; issues show a red dot.
 - **Day view:** horizontal timeline, open hours shaded, staff-on-the-floor count per 30 minutes.
 - **Dashboard:** large figures, today's timeline, a "needs attention" list.

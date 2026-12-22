@@ -51,7 +51,8 @@ php artisan migrate:fresh --seed   # reset local data to the prototype's roster
 - Cache roster analysis by roster version; never "clear all".
 
 ## Domain words
-- **Shift:** timed work with start, end, unpaid break, note. **Duty:** all-day labelled assignment with no hours (e.g. "SR").
+- **Shift:** timed work with start, end, unpaid break, note. **Duty:** all-day labelled assignment with no hours (e.g. "Training").
+- **Branch:** one restaurant or site; every shift belongs to one. First client **Delhi 6** has two: **SR** and **Wanneroo**. A person can work at several branches; rules count all their branches, coverage counts only the branch's own shifts.
 - **Short-staffed period:** consecutive 30-minute slots of trading hours with fewer than `min_staff` people on the floor.
 - **Issue:** a broken rule on a shift, with a code like `SHORT_REST` and severity `block` or `warn`.
 - **Company admin** is shown in the UI as "Super admin". **Platform admin** is our own team.

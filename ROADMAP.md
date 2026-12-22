@@ -36,6 +36,7 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] Draft, publish, published-with-changes, version snapshots
 - [ ] Export CSV, Excel, PDF
 - [ ] Live updates between managers (Reverb)
+- [ ] Multiple branches: branch switcher, people assigned to several branches, their shifts elsewhere shown greyed in their row, checks across branches (Delhi 6 has SR and Wanneroo)
 
 ## Phase 3: requests and notifications
 - [ ] Leave types and leave requests, with the impact preview and approve/decline
@@ -60,11 +61,10 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] Backups and a test restore
 - [ ] Pilot with the first client, then fix what they find
 
-## Version 2: attendance and multiple branches
+## Version 2: attendance and reports
 - [ ] Clock in and out (GPS, QR, optional selfie), offline queue
 - [ ] Late, missed and flagged clock-ins; manager alerts
 - [ ] Timesheets and weekly approval
-- [ ] Staff across branches; checks across branches
 - [ ] Reports: hours, wages, attendance, overtime
 - [ ] Audit log
 

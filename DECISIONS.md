@@ -51,3 +51,7 @@ Each entry records what was decided and why, so later changes start from the sam
 ## 11. Scale by adding servers, in stages
 **Decided:** Stateless app servers, Redis for shared state, queues for slow work; add load balancing, Octane, a read replica and partitioning only when monitoring shows the need ([SCALABILITY.md](SCALABILITY.md)).
 **Why:** Keeps launch costs low while making sure no code needs rewriting to grow to thousands of companies.
+
+## 12. Multiple branches in version 1
+**Decided:** People working across branches, and checks across branches, move from version 2 into version 1.
+**Why:** The first client, Delhi 6, has two branches (SR and Wanneroo), and their manager splits her week between them. Without this, a clash between her two branches couldn't be caught.
