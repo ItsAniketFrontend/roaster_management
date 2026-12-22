@@ -3,7 +3,7 @@
 Work is split into phases. Each phase ends with a demo on staging. Tick items as they're merged into `main`. Scope details are in [PRD.md](PRD.md), rules in [BUSINESS_RULES.md](BUSINESS_RULES.md).
 
 ## Phase 0: project setup
-- [ ] Move `index.html`, `style.css`, `script.js` into `prototype/`
+- [x] Move `index.html`, `style.css`, `script.js` into `prototype/`
 - [ ] Create the Laravel app with the React starter kit (Inertia, TypeScript, Tailwind) in the repository root
 - [ ] PostgreSQL and Redis locally (Docker Compose or Laravel Herd)
 - [ ] Install Horizon, Reverb, spatie/laravel-permission, Pest

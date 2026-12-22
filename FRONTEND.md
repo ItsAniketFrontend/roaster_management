@@ -1,6 +1,6 @@
 # Frontend: design and performance
 
-The admin app and the employee PWA must feel **instant** and look **polished**. This document sets the visual system, the performance budgets, and the techniques that keep both. The HTML prototype in the root folder (moving to `prototype/`) is the visual reference.
+The admin app and the employee PWA must feel **instant** and look **polished**. This document sets the visual system, the performance budgets, and the techniques that keep both. The HTML prototype in `prototype/` is the visual reference.
 
 ## Stack
 

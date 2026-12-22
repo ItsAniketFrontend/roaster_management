@@ -10,7 +10,7 @@ If no item is given, take the first unchecked item in ROADMAP.md, in phase order
 
 Steps:
 1. Read CLAUDE.md, then the documents the item touches: PRD.md for scope, BUSINESS_RULES.md for rules, DATABASE.md for tables, API.md for routes, FRONTEND.md for screens, SCALABILITY.md for queries, caching and jobs.
-2. If the screen exists in the prototype (index.html, style.css, script.js, or prototype/), open it and match its layout, wording and behaviour.
+2. If the screen exists in the prototype (prototype/index.html, style.css, script.js), open it and match its layout, wording and behaviour.
 3. Say in a few lines what you will build and which files you will add or change. If a document leaves a real question open, ask before writing code.
 4. Build it on a new branch named `feature/<short-name>`:
    - Rules only in app/Rostering. Models use BelongsToCompany. Every route has a policy.

@@ -9,7 +9,7 @@ ShiftGrid is a web-based employee shift scheduling (duty roster) system for busi
 | Item | Status |
 |---|---|
 | First client | Delhi 6, a restaurant with two branches: SR and Wanneroo |
-| Clickable prototype (`index.html`, `style.css`, `script.js`) | Done. Plain HTML/CSS/JS, no backend. Holds Delhi 6's real roster for 21–27 Dec 2026 (13 staff). |
+| Clickable prototype ([prototype/](prototype/)) | Done. Plain HTML/CSS/JS, no backend. Holds Delhi 6's real roster for 21–27 Dec 2026 (13 staff). |
 | Product requirements | [PRD.md](PRD.md) |
 | Technical design | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Visual design and frontend speed | [FRONTEND.md](FRONTEND.md) |
@@ -42,9 +42,9 @@ The reasons for each choice are in [DECISIONS.md](DECISIONS.md).
 
 ## Looking at the prototype
 
-Open `index.html` in a browser; there is nothing to install. Data is saved in the browser's local storage. **Shift rules → Reload original roster** puts the sample data back.
+Open `prototype/index.html` in a browser; there is nothing to install. Data is saved in the browser's local storage. **Shift rules → Reload original roster** puts the sample data back.
 
-The prototype is the reference for screens and behaviour, not code to reuse directly. When the Laravel project is created, move these three files into `prototype/` so the Laravel skeleton can use the root folder.
+The prototype is the reference for screens and behaviour, not code to reuse directly. It lives in `prototype/` so the Laravel skeleton can use the root folder.
 
 ## Running the Laravel app
 

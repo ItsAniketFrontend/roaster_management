@@ -6,7 +6,7 @@ ShiftGrid is roster (shift scheduling) software: Laravel backend, Inertia + Reac
 - Product scope: [PRD.md](PRD.md). Rules the system enforces: [BUSINESS_RULES.md](BUSINESS_RULES.md). Schema: [DATABASE.md](DATABASE.md). Routes: [API.md](API.md). System design: [ARCHITECTURE.md](ARCHITECTURE.md).
 - Look, components and speed budgets: [FRONTEND.md](FRONTEND.md). Queries, caching, queues and scaling: [SCALABILITY.md](SCALABILITY.md).
 - Plan: [ROADMAP.md](ROADMAP.md). Past decisions: [DECISIONS.md](DECISIONS.md). Workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
-- `prototype/` (currently `index.html`, `style.css`, `script.js` in the root): the approved HTML prototype. Use it as the reference for screens, wording, colours and rule behaviour. Don't copy its code structure into the Laravel app.
+- `prototype/` (`index.html`, `style.css`, `script.js`): the approved HTML prototype. Use it as the reference for screens, wording, colours and rule behaviour. Don't copy its code structure into the Laravel app.
 
 ## Slash commands
 - `/next-task [item]`: build the next ROADMAP item end to end.
