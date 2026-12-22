@@ -161,7 +161,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Public sign-up is off: the Super admin adds people (PRD.md, DECISIONS.md 15).
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

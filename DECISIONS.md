@@ -67,3 +67,7 @@ Each entry records what was decided and why, so later changes start from the sam
 **Trade-offs accepted:** Notifications can wait up to about a minute. Other managers see roster changes within 20 seconds, not instantly. "No overlapping shifts" is enforced in code under a row lock rather than by the database. Plan limits on CPU, memory and processes cap how many clients fit.
 **Update (22 Dec 2026):** Hostinger's database is MariaDB 12.3, so the app uses Laravel's `mariadb` driver and CI tests against MariaDB 12.3.
 **Revisit when:** any trigger in [SCALABILITY.md](SCALABILITY.md), stage 1 is reached. Then move to a VPS and switch on Redis, Horizon and Reverb through `.env`. The code is written against Laravel's interfaces so that the move needs no code changes. Stay on MySQL on the VPS to avoid a database migration.
+
+## 15. No public sign-up
+**Decided:** Fortify's registration feature is off: no "Sign up" link, and `/register` returns 404. The Super admin adds people, and they get access through invites ([PRD.md](PRD.md), Staff).
+**Why:** ShiftGrid holds a company's staff and roster data, so strangers must not be able to create accounts on the live site.
