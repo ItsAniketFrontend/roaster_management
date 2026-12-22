@@ -26,8 +26,7 @@ class EmployeeController extends Controller
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Employee::class);
-        /** @var User $user */
-        $user = $request->user();
+        $user = $this->currentUser($request);
         $search = trim((string) $request->query('search', ''));
         $archived = $request->query('status') === 'archived';
 

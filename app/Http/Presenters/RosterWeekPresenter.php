@@ -77,6 +77,57 @@ final class RosterWeekPresenter
         ];
     }
 
+    /**
+     * A branch's week in a few figures, for the dashboard.
+     *
+     * @return array{shifts: int, hours: string, wages: string, issues: int, shortPeriods: int, today: list<array{name: string, label: string, band: string}>}
+     */
+    public function overview(Branch $branch, string $weekStart, string $today): array
+    {
+        $branch->loadMissing('company');
+        $context = $this->loader->load($branch, $weekStart);
+        $dates = $context->dates();
+        $count = 0;
+        $hours = 0.0;
+        $wages = 0.0;
+        $working = [];
+
+        foreach ($context->employees as $person) {
+            foreach ($person->shifts as $shift) {
+                if ($shift->branchId !== $branch->id || ! in_array($shift->date, $dates, true)) {
+                    continue;
+                }
+
+                if ($shift->isTimed()) {
+                    $count++;
+                    $hours += $shift->paidHours();
+                    $wages += $shift->paidHours() * $person->hourlyRate;
+                }
+
+                if ($shift->date === $today) {
+                    $times = $this->times($shift, $context->timezone);
+                    $working[] = ['name' => $person->name, 'label' => $times['label'], 'band' => $times['band'], 'sort' => $shift->isTimed() ? $shift->localStart($context->timezone) : -1];
+                }
+            }
+        }
+
+        usort($working, fn (array $a, array $b): int => $a['sort'] <=> $b['sort']);
+        $short = 0;
+
+        foreach ($this->coverage->forWeek($context) as $day) {
+            $short += count(array_filter($day['periods'], fn (array $period): bool => $period['short'] > 0));
+        }
+
+        return [
+            'shifts' => $count,
+            'hours' => Format::hours($hours),
+            'wages' => Money::format($wages, $branch->company->currency),
+            'issues' => count($this->validator->checkWeek($context)),
+            'shortPeriods' => $short,
+            'today' => array_map(fn (array $w): array => ['name' => $w['name'], 'label' => $w['label'], 'band' => $w['band']], $working),
+        ];
+    }
+
     /** @return array<string, mixed> */
     private function grid(Branch $branch, string $weekStart): array
     {
@@ -187,21 +238,6 @@ final class RosterWeekPresenter
     /** @return array<string, mixed> */
     private function shift(ShiftData $shift, RosterContext $context, bool $own): array
     {
-        $times = ['start' => null, 'end' => null, 'label' => $shift->dutyLabel ?? 'Duty', 'hours' => null, 'band' => 'duty'];
-
-        if ($shift->isTimed()) {
-            $start = $shift->localStart($context->timezone);
-            $end = $shift->localEnd($context->timezone);
-            $times = [
-                'start' => Format::clock($start),
-                'end' => Format::clock($end),
-                'label' => Format::range($start, $end),
-                'hours' => Format::hours($shift->paidHours()),
-                // Bands as in the prototype: starts before 10am, before 3pm, from 3pm.
-                'band' => $start < 600 ? 'morning' : ($start < 900 ? 'midday' : 'evening'),
-            ];
-        }
-
         return [
             'id' => $shift->id,
             'employeeId' => $shift->employeeId,
@@ -209,11 +245,35 @@ final class RosterWeekPresenter
             'branchLabel' => $context->branchLabel($shift->branchId),
             'date' => $shift->date,
             'kind' => $shift->isDuty ? 'duty' : 'timed',
-            ...$times,
+            ...$this->times($shift, $context->timezone),
             'breakMinutes' => $shift->breakMinutes,
             'dutyLabel' => $shift->dutyLabel,
             'note' => $shift->note,
             'editable' => $own,
+        ];
+    }
+
+    /**
+     * Local clock times, label and colour band of a shift.
+     *
+     * @return array{start: string|null, end: string|null, label: string, hours: string|null, band: string}
+     */
+    private function times(ShiftData $shift, string $timezone): array
+    {
+        if (! $shift->isTimed()) {
+            return ['start' => null, 'end' => null, 'label' => $shift->dutyLabel ?? 'Duty', 'hours' => null, 'band' => 'duty'];
+        }
+
+        $start = $shift->localStart($timezone);
+        $end = $shift->localEnd($timezone);
+
+        return [
+            'start' => Format::clock($start),
+            'end' => Format::clock($end),
+            'label' => Format::range($start, $end),
+            'hours' => Format::hours($shift->paidHours()),
+            // Bands as in the prototype: starts before 10am, before 3pm, from 3pm.
+            'band' => $start < 600 ? 'morning' : ($start < 900 ? 'midday' : 'evening'),
         ];
     }
 

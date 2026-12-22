@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeApp\MyRequestsController;
 use App\Http\Controllers\EmployeeApp\MyShiftsController;
 use App\Http\Controllers\People\EmployeeController;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     // Roster (policies in BranchPolicy: view, manageRoster).
     Route::get('roster', [RosterController::class, 'index'])->name('roster.index');

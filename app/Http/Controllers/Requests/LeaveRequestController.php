@@ -24,8 +24,7 @@ class LeaveRequestController extends Controller
     public function index(Request $request, LeaveImpact $impact): Response
     {
         $this->authorize('viewAny', LeaveRequest::class);
-        /** @var User $user */
-        $user = $request->user();
+        $user = $this->currentUser($request);
         $decided = $request->query('show') === 'decided';
 
         $requests = $this->visibleTo($user, LeaveRequest::query())
@@ -64,8 +63,7 @@ class LeaveRequestController extends Controller
     public function approve(Request $request, LeaveRequest $leaveRequest, DecideLeave $decide): RedirectResponse
     {
         $this->authorize('decide', $leaveRequest);
-        /** @var User $user */
-        $user = $request->user();
+        $user = $this->currentUser($request);
         $removed = $decide->approve($leaveRequest, $user);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Leave approved.'.($removed > 0 ? " {$removed} ".($removed === 1 ? 'shift' : 'shifts').' removed from the roster.' : '')]);
@@ -77,8 +75,7 @@ class LeaveRequestController extends Controller
     {
         $this->authorize('decide', $leaveRequest);
         $data = $request->validate(['note' => ['nullable', 'string', 'max:200']]);
-        /** @var User $user */
-        $user = $request->user();
+        $user = $this->currentUser($request);
         $decide->decline($leaveRequest, $user, $data['note'] ?? null);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Leave declined.']);

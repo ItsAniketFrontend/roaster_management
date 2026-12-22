@@ -21,6 +21,7 @@ class ExampleTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)->get(route('home'))->assertRedirect('/dashboard');
-        $this->actingAs($user)->get('/dashboard')->assertOk();
+        // Without a manager role, the dashboard sends them on to the employee app.
+        $this->actingAs($user)->get('/dashboard')->assertRedirect('/app');
     }
 }
