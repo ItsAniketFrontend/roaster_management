@@ -1,0 +1,27 @@
+# Not uploaded to the server. Leading "/" = only at the top of the project.
+/.git/
+/.github/
+/.claude/
+/.env
+/.env.*
+/node_modules/
+/prototype/
+/tests/
+/deploy/
+/storage/
+/public/hot
+/public/storage
+/*.md
+/.editorconfig
+/.gitattributes
+/.gitignore
+/.npmrc
+/components.json
+/phpstan.neon
+/phpunit.xml
+/pint.json
+/pnpm-workspace.yaml
+/tsconfig.json
+/vite.config.ts
+/package.json
+/package-lock.json

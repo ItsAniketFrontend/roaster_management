@@ -11,8 +11,9 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
 - [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
 - [ ] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
-- [ ] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
-- [ ] Staging on Hostinger: subdomain, database, cron, and the GitHub Actions deploy from `main`
+- [x] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
+- [x] Hostinger site `roaster.akshva.in`: database, folders, production `.env`, deploy key, GitHub Actions deploy workflow with rollback
+- [ ] First deploy, cron job in hPanel, mailbox for outgoing email
 - [ ] Sentry for PHP and JavaScript
 - [ ] Get answers to the open questions in [PRD.md](PRD.md)
 

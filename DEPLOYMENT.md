@@ -22,41 +22,57 @@ The server's IP, SSH port and username are kept in GitHub secrets and the local 
 
 ## One-time setup
 
-1. **Domains:** `roaster.akshva.in` is created; turn on SSL for it in hPanel. A staging subdomain (e.g. `staging-roaster.akshva.in`, with its own database) can be added later the same way.
-2. **Databases:** `<user>_roaster` with user `<user>_akshva_roaster` is created. Use a long random password, kept only in `shared/.env` on the server. A staging site gets its own database and user.
-3. **PHP:** select 8.4 and turn on the extensions above. Set `memory_limit` to at least 256M and `upload_max_filesize` to 10M.
-4. **SSH:** turn on SSH access and add the public half of a deploy key made only for GitHub Actions. Store the private half, host, port and user as GitHub repository secrets (`DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`).
-5. **Folders**, matching the layout the other apps on this account use, so each deploy can switch over in one step:
+Status as of 22 Dec 2026: steps 1–5 are done; 6 and 7 are waiting.
+
+1. **Domain:** `roaster.akshva.in`, PHP 8.4, SSL on. *(done)* A staging subdomain (e.g. `staging-roaster.akshva.in`, with its own database and folder) can be added later the same way.
+2. **Database:** `<user>_roaster` with user `<user>_akshva_roaster`. *(done)* The password is kept only in `shared/.env` on the server. **To do:** change it to a long random one, then update `shared/.env`.
+3. **SSH:** deploy key `roaster_akshva_deploy` (ED25519, no passphrase, used only by GitHub Actions) added in hPanel. *(done)* The private half is on the developer's machine at `~/.ssh/roaster_akshva_deploy` and in GitHub secrets.
+4. **Folders and settings** *(done)*, matching the layout the other apps on this account use:
 
 ```
 ~/apps/roaster/
-  releases/<date>-<git-sha>/   one folder per deploy
-  shared/.env                  production settings, never in git
-  shared/storage/              uploads, logs, cache files; kept between deploys
-  current -> releases/<date>-<git-sha>
+  releases/<date>-<time>-<git-sha>/   one folder per deploy, newest 5 kept
+  shared/.env                         production settings (chmod 600), never in git
+  shared/storage/                     uploads, logs, cache files; kept between deploys
+  current -> releases/<...>           the live release
+  previous_release                    used by deploy/rollback.sh
 ~/domains/roaster.akshva.in/public_html -> ~/apps/roaster/current/public
 ```
 
-   Hostinger created `public_html` with a placeholder `default.php`; it is replaced by the symlink on the first deploy.
+   Hostinger created `public_html` as a folder with a placeholder `default.php`. The first deploy renames it to `public_html_old_<date>` and puts the link in its place.
 
-6. **Cron job** (Advanced → Cron Jobs), every minute, using the PHP CLI path found above:
+5. **GitHub repository secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_SSH_KEY` | The whole private key file `~/.ssh/roaster_akshva_deploy`, including the BEGIN and END lines |
+| `DEPLOY_KNOWN_HOSTS` | The server's host key line (from `ssh-keyscan -p <port> -t ed25519 <ip>`; fingerprint `SHA256:H3DmgOhh1Cm/a1vJstHWGzb84eyn0t9WxXoqBF/O0sE`) |
+| `DEPLOY_HOST` | Server IP from hPanel → SSH Access |
+| `DEPLOY_PORT` | SSH port from hPanel → SSH Access |
+| `DEPLOY_USER` | SSH username from hPanel → SSH Access |
+
+6. **Cron job** (hPanel → Advanced → Cron Jobs → Custom, every minute), after the first deploy:
 
 ```
-* * * * * cd /home/<user>/apps/roaster/current && /opt/alt/php84/usr/bin/php artisan schedule:run >> /dev/null 2>&1
+/opt/alt/php84/usr/bin/php /home/<user>/apps/roaster/current/artisan schedule:run
 ```
 
-   The scheduler starts the queue worker each minute and runs reminders and clean-up ([SCALABILITY.md](SCALABILITY.md), Queues).
+   The scheduler starts a queue worker each minute (defined in `routes/console.php`) and runs clean-up tasks ([SCALABILITY.md](SCALABILITY.md), Queues).
 
-7. **Email:** create a mailbox such as `no-reply@akshva.in` in hPanel and use its SMTP settings.
+7. **Email:** create a mailbox such as `no-reply@akshva.in` in hPanel, then in `shared/.env` set `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.hostinger.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, `MAIL_USERNAME`, `MAIL_PASSWORD`. Until then, emails (such as "verify your email address") are only written to the log.
 
 ## Production `.env`
 
-Values that differ from `.env.example`:
+`~/apps/roaster/shared/.env` holds the real values; this is what differs from `.env.example`:
 
 ```
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://roaster.akshva.in
+APP_KEY=...                  # generated on the server; never copied between environments
+
+LOG_CHANNEL=daily
+LOG_LEVEL=warning
 
 DB_CONNECTION=mariadb
 DB_HOST=localhost
@@ -71,33 +87,30 @@ QUEUE_CONNECTION=database
 BROADCAST_CONNECTION=null    # live updates by polling on this plan
 FILESYSTEM_DISK=local
 
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.hostinger.com
-MAIL_PORT=465
-MAIL_SCHEME=smtps
-MAIL_USERNAME=no-reply@akshva.in
-MAIL_PASSWORD=...
+MAIL_MAILER=log              # smtp once the mailbox exists (step 7)
 MAIL_FROM_ADDRESS=no-reply@akshva.in
-
-LOG_CHANNEL=daily
 ```
 
-Run `php artisan key:generate` once on the server for each environment; never copy keys between staging and production.
+After editing it on the server, run `/opt/alt/php84/usr/bin/php artisan optimize` in `~/apps/roaster/current` so cached settings are refreshed.
 
 ## Each deploy
 
-Done by a GitHub Actions workflow (`.github/workflows/deploy.yml`, to be written with the staging roadmap item). Staging deploys on every push to `main`; production deploys when a version tag is pushed.
+`.github/workflows/deploy.yml` runs on every push to `main` (and can be started by hand from the Actions tab). `roaster.akshva.in` is the only site for now; once a separate production site exists, `main` deploys to staging and version tags to production.
 
 1. **Build in GitHub Actions**, not on Hostinger: `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`.
-2. **Upload** the build to `releases/<git-sha>` with `rsync` over SSH (without `.env`, `storage/`, `node_modules/`, `tests/`).
-3. **Link shared files:** `releases/<sha>/.env -> shared/.env`, `releases/<sha>/storage -> shared/storage`.
-4. **Prepare:** `php artisan migrate --force`, then `php artisan optimize` (caches config, routes, views and events).
-5. **Switch:** point `current` at the new release in one step (`ln -sfn`). Visitors move to the new version immediately; nobody sees a half-uploaded site.
-6. **Restart the worker:** `php artisan queue:restart`, so the next scheduled worker loads the new code.
-7. **Clean up:** keep the last 5 releases, delete older ones.
-8. **Check:** `curl -fsS https://roaster.akshva.in/up`. If it fails, point `current` back at the previous release.
+2. **Upload** to `releases/<date>-<time>-<sha>` with `rsync` over SSH. `deploy/rsync-exclude.txt` lists what stays behind (`.env`, `storage/`, `node_modules/`, `tests/`, the prototype, docs).
+3. **Activate** with `deploy/activate.sh` on the server:
+   1. link `.env` and `storage` to `shared/`, and `public/storage` to the uploads folder;
+   2. `php artisan migrate --force`, then `php artisan optimize`, while the old release still serves visitors;
+   3. switch `current` to the new release in one step;
+   4. on the first deploy, replace `public_html` with the link;
+   5. `php artisan queue:restart`, so the next scheduled worker loads the new code;
+   6. delete all but the newest 5 releases.
+4. **Check** that `https://roaster.akshva.in/up` responds. If it doesn't within 30 seconds, the workflow runs `deploy/rollback.sh`, which points `current` back at the previous release.
 
-Migrations must work with both the old and new code (see [CONTRIBUTING.md](CONTRIBUTING.md)), because step 4 runs before step 5.
+Migrations must work with both the old and new code (see [CONTRIBUTING.md](CONTRIBUTING.md)), because they run before the switch. A failed migration stops the deploy before the switch, so the live site is untouched.
+
+To roll back by hand, from the project folder: `ssh -p <port> <user>@<host> "bash -s" < deploy/rollback.sh`.
 
 ## Backups
 
