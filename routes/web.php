@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\People\EmployeeController;
+use App\Http\Controllers\People\InvitationController;
 use App\Http\Controllers\Roster\RosterController;
 use App\Http\Controllers\Roster\ShiftController;
 use App\Http\Controllers\Roster\TimeOffController;
@@ -25,6 +28,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('branches/{branch}/time-off', [TimeOffController::class, 'store'])->name('time-off.store');
     Route::delete('branches/{branch}/time-off/{timeOff}', [TimeOffController::class, 'destroy'])->name('time-off.destroy');
+
+    // People (EmployeePolicy).
+    Route::get('people', [EmployeeController::class, 'index'])->name('people.index');
+    Route::post('people', [EmployeeController::class, 'store'])->name('people.store');
+    Route::patch('people/{employee}', [EmployeeController::class, 'update'])->name('people.update');
+    Route::post('people/{employee}/archive', [EmployeeController::class, 'archive'])->name('people.archive');
+    Route::post('people/{employee}/restore', [EmployeeController::class, 'restore'])->name('people.restore');
+    Route::post('people/{employee}/invitation', [InvitationController::class, 'store'])->name('people.invite');
+});
+
+// Invite links: open to guests; the token is the proof.
+Route::middleware('guest')->group(function () {
+    Route::get('invite/{token}', [AcceptInvitationController::class, 'show'])->name('invitations.show');
+    Route::post('invite/{token}', [AcceptInvitationController::class, 'store'])->middleware('throttle:10,1')->name('invitations.accept');
 });
 
 require __DIR__.'/settings.php';

@@ -80,3 +80,8 @@ Each entry records what was decided and why, so later changes start from the sam
 **Decided:** A short script (`scripts/check-bundle-size.mjs`) reads Vite's manifest and checks each page's first-load JavaScript and CSS against the budgets, instead of the size-limit package. The browser Sentry SDK is loaded with a dynamic import when the browser is idle, and only when a DSN is set.
 **Why:** Vite names chunks with hashes and pages share chunks, so "what does this page load first" has to come from the manifest; size-limit would check file globs, not pages. The script needs no dependency. The part of the Sentry SDK we use (errors and tracing) is about 56 KB gzipped; loading it later keeps it out of every page's budget.
 **Trade-off:** errors in the first moments after a page load, before Sentry has loaded, are not reported.
+
+## 18. Invite links stand in for the email check
+**Decided:** A manager makes a one-time invite link for a team member (People → Invite) and sends it however they like, such as WhatsApp. Opening it lets the person choose an email and password. Their account is marked as email-verified, gets the employee role in that company and is linked to their team-member record. Links last 7 days. Only a SHA-256 of the token is stored, and a new link cancels the old one.
+**Why:** Restaurant staff are often reached by phone, not email. Asking them to verify an email before they can see their shifts would stop most of them. The manager handing over the link is the proof of who they are.
+**Trade-off:** The email address is not proven. A typo means password-reset emails go to the wrong place until a manager or the person fixes it. Revisit when invites are sent by email: then the link proves the address too.

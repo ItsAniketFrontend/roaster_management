@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, LayoutGrid } from 'lucide-react';
+import { CalendarDays, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import people from '@/routes/people';
 import roster from '@/routes/roster';
 import type { NavItem } from '@/types';
 
@@ -37,6 +38,7 @@ export function AppSidebar() {
                       icon: CalendarDays,
                       isActive: /\/roster(\?|$)/.test(url),
                   },
+                  { title: 'People', href: people.index(), icon: Users },
               ]
             : []),
     ];
