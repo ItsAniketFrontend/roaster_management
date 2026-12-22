@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Log\Context\Repository as ContextRepository;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // A queued job carries the company it was dispatched for in its context;
+        // role checks inside the job must use that company too.
+        Context::hydrated(function (ContextRepository $context): void {
+            setPermissionsTeamId($context->get(CurrentCompany::KEY));
+        });
     }
 
     /**

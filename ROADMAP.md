@@ -19,8 +19,8 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [ ] Get answers to the open questions in [PRD.md](PRD.md)
 
 ## Phase 1: foundations
-- [ ] Companies, branches, trading hours, holidays (migrations, models, factories)
-- [ ] `BelongsToCompany` scope, with tests proving one company can't see another's data
+- [x] Companies, branches, trading hours, holidays (migrations, models, factories)
+- [x] `BelongsToCompany` scope, with tests proving one company can't see another's data
 - [ ] Roles and policies: company admin, branch manager, employee
 - [ ] Auth: login, password reset, invite by email link
 - [ ] Settings screens: company, branches, trading hours, holidays, shift templates, rules, leave types

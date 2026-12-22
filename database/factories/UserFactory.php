@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Company;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -34,6 +35,19 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    /**
+     * A user who works in the given company.
+     */
+    public function forCompany(Company $company): static
+    {
+        return $this->state(['company_id' => $company->id]);
+    }
+
+    public function platformAdmin(): static
+    {
+        return $this->state(['company_id' => null, 'is_platform_admin' => true]);
     }
 
     /**

@@ -91,8 +91,10 @@ Business rules live in `app/Rostering` and nowhere else. Controllers, jobs and t
 ## Multi-tenancy
 
 - **One database, shared tables**, each with a `company_id` column.
-- The `BelongsToCompany` trait adds a global scope (`where company_id = current company`) and sets `company_id` on create.
-- The current company comes from the signed-in user. Platform admins switch company explicitly, and the switch is logged.
+- The `BelongsToCompany` trait (`app/Models/Concerns`) adds a global scope (`where company_id = current company`) and sets `company_id` on create. It refuses to create a row for another company or move a row between companies (`CompanyMismatch`).
+- **Fail closed:** with no current company, scoped queries return nothing. Seeders, console commands and tests set one with `CurrentCompany::set()` or `CurrentCompany::run($company, fn () => ...)`; reaching across companies needs an explicit `withoutGlobalScope(CompanyScope::class)`, which only platform-admin code may use.
+- The current company comes from the signed-in user: the `SetCurrentCompany` middleware runs before route model binding, so a `{branch}` from another company is a 404. Platform admins switch company explicitly, and the switch is logged.
+- `App\Support\CurrentCompany` keeps the company in Laravel's `Context`, so every log line carries `company_id` and a queued job runs for the company it was dispatched for. Setting it also sets spatie/laravel-permission's team id, so role checks use the same company.
 - Policies check branch access as well: a branch manager sees only their branches.
 - Tests must prove that company A cannot read or change company B's records (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 

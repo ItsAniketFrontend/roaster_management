@@ -1,6 +1,6 @@
 # Database design
 
-MariaDB 12.3 (Hostinger's engine; MySQL-compatible), InnoDB, `utf8mb4`, connection time zone UTC. Every table has `id` (bigint), `created_at` and `updated_at` unless noted. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
+MariaDB 12.3 (Hostinger's engine; MySQL-compatible), InnoDB, `utf8mb4`, connection time zone UTC. Every table has `id` (bigint), `created_at` and `updated_at` unless noted; new tables create them with `$table->datetimes()` and soft deletes with `softDeletesDatetime()`, never `timestamp` columns. Every company-owned table has `company_id` with an index and a foreign key, and uses the `BelongsToCompany` scope (see [ARCHITECTURE.md](ARCHITECTURE.md)). Soft deletes (`deleted_at`) where marked.
 
 ## Relationships
 
@@ -30,8 +30,8 @@ companies ─┬─< branches ─┬─< trading_hours
 | currency | char(3) | ISO code, e.g. `AUD`, `INR` |
 | week_starts_on | smallint | 1 = Monday |
 | settings | json | Rule settings: `min_rest_hours` (default 10), `min_staff` (default 2), `reminder_minutes_before` (default 120), enabled notification channels |
-| status | string | `trial`, `active`, `suspended` |
-| deleted_at | timestamp | Soft delete |
+| status | string | `trial`, `active`, `suspended` (`App\Enums\CompanyStatus`) |
+| deleted_at | datetime | Soft delete |
 
 ### branches
 | Column | Type | Notes |
@@ -44,11 +44,12 @@ companies ─┬─< branches ─┬─< trading_hours
 | latitude, longitude | decimal(9,6), null | For clock-in checks (v2) |
 | clock_in_radius_m | integer | Default 150 |
 | min_staff | smallint, null | Overrides the company setting |
-| deleted_at | timestamp | Soft delete |
+| deleted_at | datetime | Soft delete |
 
 ### trading_hours
 | Column | Type | Notes |
 |---|---|---|
+| company_id | fk | Copied from the branch, so the company scope applies directly |
 | branch_id | fk | |
 | weekday | smallint | 1 = Monday … 7 = Sunday; unique with branch_id |
 | opens_at | time, null | |
@@ -64,6 +65,8 @@ companies ─┬─< branches ─┬─< trading_hours
 | name | string | e.g. "Christmas" |
 | opens_at, closes_at | time, null | Special trading hours for the day |
 | is_closed | boolean | |
+
+Index: (`company_id`, `date`).
 
 ### users
 Laravel's default table, plus:
