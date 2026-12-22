@@ -9,13 +9,13 @@ Work is split into phases. Each phase ends with a demo on staging. Tick items as
 - [x] Install spatie/laravel-permission: per-company roles (`company_admin`, `branch_manager`, `employee`); Horizon and Reverb wait for the VPS stage
 - [x] Pint, PHPStan, Vite+ lint and format, and TypeScript checks; GitHub Actions running them plus tests
 - [x] Design tokens from the prototype: Outfit font (self-hosted), cobalt theme, shift colours, light and dark ([FRONTEND.md](FRONTEND.md))
-- [ ] Performance guards in CI: size-limit for JavaScript budgets, Lighthouse CI on key pages
-- [ ] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
+- [x] Performance guards in CI: first-load JavaScript and CSS budgets per page (`npm run size`), Lighthouse CI on key pages
+- [x] `Model::preventLazyLoading()` outside production; queues `critical`, `notifications`, `default`, `heavy` run by the scheduler from cron ([SCALABILITY.md](SCALABILITY.md))
 - [x] Confirm the Hostinger checks in [DEPLOYMENT.md](DEPLOYMENT.md)
 - [x] Hostinger site `roaster.akshva.in`: database, folders, production `.env`, deploy key, GitHub Actions deploy workflow with rollback
 - [x] First deploy over SSH (`bash deploy/deploy.sh`) and cron job in hPanel; live at https://roaster.akshva.in
-- [ ] Mailbox for outgoing email, and the first Super admin account
-- [ ] Sentry for PHP and JavaScript
+- [ ] Mailbox for outgoing email (the first Super admin account is done)
+- [x] Sentry for PHP and JavaScript (turned on by adding the DSNs to the production `.env`, see [DEPLOYMENT.md](DEPLOYMENT.md))
 - [ ] Get answers to the open questions in [PRD.md](PRD.md)
 
 ## Phase 1: foundations

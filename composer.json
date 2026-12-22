@@ -16,6 +16,7 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {
@@ -66,6 +67,7 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
+            "npm run size",
             "@test"
         ],
         "types:check": [

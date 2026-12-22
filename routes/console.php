@@ -1,12 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Enums\Queue;
 use Illuminate\Support\Facades\Schedule;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
 
 /*
 | On Hostinger Cloud hosting nothing runs continuously, so a cron job calls
@@ -14,9 +9,12 @@ Artisan::command('inspire', function () {
 | worker that empties the queues in priority order (see SCALABILITY.md).
 | On a VPS, Horizon replaces this entry.
 */
-Schedule::command('queue:work --queue=critical,notifications,default,heavy --stop-when-empty --max-time=50 --tries=3')
+Schedule::command('queue:work --queue='.Queue::workerOrder().' --stop-when-empty --max-time=50 --tries=3')
     ->everyMinute()
     ->withoutOverlapping(5)
     ->runInBackground();
 
 Schedule::command('queue:prune-failed --hours=720')->daily();
+
+// Reports to Sentry when jobs wait too long (SCALABILITY.md, "Observability").
+Schedule::command('queue:check-wait')->everyFiveMinutes();

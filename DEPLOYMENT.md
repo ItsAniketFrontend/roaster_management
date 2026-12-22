@@ -102,7 +102,14 @@ FILESYSTEM_DISK=local
 
 MAIL_MAILER=log              # smtp once the mailbox exists (step 7)
 MAIL_FROM_ADDRESS=no-reply@akshva.in
+
+SENTRY_LARAVEL_DSN=          # PHP errors; empty turns it off
+SENTRY_TRACES_SAMPLE_RATE=0.1
+SENTRY_BROWSER_DSN=          # browser errors and web vitals; empty turns it off
+SENTRY_BROWSER_TRACES_SAMPLE_RATE=0.1
 ```
+
+Both DSNs come from sentry.io (one project for Laravel, one for React; the free plan is enough to start). They are read at runtime, so setting them needs `artisan optimize`, not a new deploy.
 
 After editing it on the server, run `/opt/alt/php84/usr/bin/php artisan optimize` in `~/apps/roaster/current` so cached settings are refreshed.
 

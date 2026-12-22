@@ -82,6 +82,8 @@ Four queues, so slow work never delays urgent work. The names are the same at ev
 | `default` | Roster publish fan-out, cache warming |
 | `heavy` | Auto-fill for large rosters, imports, exports, reports |
 
+The names are the `App\Enums\Queue` enum: dispatch with `->onQueue(Queue::Notifications->value)`, never a string.
+
 **Stage 1 (Hostinger):** the scheduler runs one worker every minute: `queue:work --queue=critical,notifications,default,heavy --stop-when-empty --max-time=50`, with `withoutOverlapping()`. It takes jobs in that priority order. A notification therefore waits at most about a minute. Set the queue's `retry_after` above the longest job.
 **Stage 2+:** Horizon runs the same queues continuously, with autoscaling per queue.
 
@@ -112,7 +114,7 @@ One cron job runs `php artisan schedule:run` every minute. Scheduled tasks use `
 
 - **Sentry:** errors and performance traces for PHP and JavaScript.
 - **Laravel Pulse:** slow requests, slow queries, slow jobs, queue sizes, busiest users (stored in MySQL; sampled to keep its load low).
-- **Queue wait:** a scheduled check reports to Sentry when the oldest waiting job is older than 2 minutes (`critical`: 1 minute). *(Stage 2+)* Horizon shows the same.
+- **Queue wait:** `queue:check-wait` runs every 5 minutes and reports to Sentry when the oldest waiting job is older than 2 minutes (`critical`: 1 minute). *(Stage 2+)* Horizon shows the same, and the command skips non-database queues.
 - **Database:** MySQL slow query log where the host allows it, otherwise Pulse's slow queries; review monthly; anything over 500ms gets fixed.
 - **Hosting limits:** check CPU, memory and process usage in hPanel weekly; repeated limit hits mean it's time for stage 2.
 - **Uptime:** external check on `/up` every minute.

@@ -126,9 +126,9 @@ Measured on a mid-range Android phone over "Fast 4G" for the PWA, and a normal l
 
 ## Checking performance and quality
 
-- `npm run build` reports chunk sizes; `size-limit` in CI enforces the budgets above.
-- Lighthouse CI on the dashboard, roster and `/app` pages for every pull request into `main`; scores below 90 for performance or accessibility fail.
+- `npm run size` builds and then checks every page's first load (`scripts/check-bundle-size.mjs`): the app entry, the page's chunk and their static imports, plus the global CSS, gzipped, against the JavaScript and CSS budgets above. Pages under `resources/js/pages/app/` get the PWA budgets. CI runs it as part of `composer ci:check`, so a page over budget fails the build.
+- Lighthouse CI (`.github/workflows/lighthouse.yml`, `scripts/lighthouse.sh`, `lighthouserc.json`) runs on every pull request into `main`: desktop preset, 3 runs per page, median score; below 90 for performance or accessibility fails. It covers `/login` and `/dashboard` now; add the roster and `/app` pages to `scripts/lighthouse.sh` when they are built. Run it locally with the app served and `LHCI_EMAIL`/`LHCI_PASSWORD` set.
 - React Profiler check before merging changes to the roster grid.
-- Real-user monitoring: Sentry performance (web vitals) in production.
+- Real-user monitoring: Sentry performance (web vitals) in production. `resources/js/lib/error-tracking.ts` loads the Sentry SDK in its own chunk once the browser is idle, only when `SENTRY_BROWSER_DSN` is set, so it never adds to first-load JavaScript. Errors in the first second or two after load are not caught.
 - Visual check: every new screen at 360px, 768px and 1440px wide, in light and dark mode.
 - Accessibility: keyboard alternatives for drag and drop (select shift, then arrow keys and Enter), visible focus rings, labelled controls, `aria-live` for toasts and issue counts.

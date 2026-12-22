@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Error tracking in the browser. The DSN is public by design; leave it
+    // empty to turn browser tracking off. PHP uses config/sentry.php.
+    'sentry_browser' => [
+        'dsn' => env('SENTRY_BROWSER_DSN'),
+        'traces_sample_rate' => (float) env('SENTRY_BROWSER_TRACES_SAMPLE_RATE', 0.1),
+    ],
+
 ];

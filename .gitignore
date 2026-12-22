@@ -50,3 +50,6 @@ yarn-error.log
 *.mp3
 *.wav
 reel/
+
+# Lighthouse CI results
+/.lighthouseci

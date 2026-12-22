@@ -75,3 +75,8 @@ Each entry records what was decided and why, so later changes start from the sam
 ## 16. Roles per company; platform admin is a flag
 **Decided:** spatie/laravel-permission runs in teams mode with `company_id` as the team. The three company roles are shared by all companies and created by a migration, and each assignment records its company. Platform admin is `users.is_platform_admin`, not a role.
 **Why:** The same person can be a branch manager in one company and an employee in another, and a role given in one company must never apply in another. The package requires every assignment to have a company, which platform admins don't have.
+
+## 17. Our own bundle-size check; Sentry loaded lazily
+**Decided:** A short script (`scripts/check-bundle-size.mjs`) reads Vite's manifest and checks each page's first-load JavaScript and CSS against the budgets, instead of the size-limit package. The browser Sentry SDK is loaded with a dynamic import when the browser is idle, and only when a DSN is set.
+**Why:** Vite names chunks with hashes and pages share chunks, so "what does this page load first" has to come from the manifest; size-limit would check file globs, not pages. The script needs no dependency. The part of the Sentry SDK we use (errors and tracing) is about 56 KB gzipped; loading it later keeps it out of every page's budget.
+**Trade-off:** errors in the first moments after a page load, before Sentry has loaded, are not reported.
