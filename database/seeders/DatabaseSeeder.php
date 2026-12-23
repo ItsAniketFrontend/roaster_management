@@ -5,17 +5,16 @@ namespace Database\Seeders;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\CurrentCompany;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 /**
  * Local data: the prototype's Delhi 6 roster plus one login per role, all
  * with the password "password". Never run in production.
+ *
+ * Model events stay on: BelongsToCompany fills company_id in a `creating` hook.
  */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
         User::factory()->platformAdmin()->create(['name' => 'Platform admin', 'email' => 'platform@shiftgrid.test']);
