@@ -97,7 +97,6 @@ export default function MyShifts({ me, hoursThisWeek, next, weeks }: Props) {
                                     key={day.date}
                                     className={cn(
                                         'flex min-h-14 items-center gap-3 px-4 py-2.5',
-                                        day.isPast && 'opacity-50',
                                         day.isToday && 'bg-secondary',
                                     )}
                                 >
@@ -106,6 +105,8 @@ export default function MyShifts({ me, hoursThisWeek, next, weeks }: Props) {
                                             className={cn(
                                                 'block text-lg',
                                                 day.isToday && 'text-primary',
+                                                day.isPast &&
+                                                    'text-muted-foreground',
                                             )}
                                         >
                                             {day.day}
@@ -123,9 +124,12 @@ export default function MyShifts({ me, hoursThisWeek, next, weeks }: Props) {
                                                     key={i}
                                                     className={cn(
                                                         'rounded-md px-2.5 py-1 text-sm font-medium',
-                                                        BAND_CLASSES[
-                                                            shift.band
-                                                        ],
+                                                        // Past days stay readable: neutral, not faded.
+                                                        day.isPast
+                                                            ? 'bg-secondary text-muted-foreground'
+                                                            : BAND_CLASSES[
+                                                                  shift.band
+                                                              ],
                                                     )}
                                                 >
                                                     {shift.label}
