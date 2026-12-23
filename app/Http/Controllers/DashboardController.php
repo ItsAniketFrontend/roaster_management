@@ -41,7 +41,7 @@ class DashboardController extends Controller
         $branches = Branch::query()->orderBy('name')->get()->filter(fn (Branch $branch): bool => $user->can('view', $branch))->values();
 
         return Inertia::render('dashboard', [
-            'firstName' => explode(' ', trim($user->name))[0],
+            'name' => $user->name,
             'waiting' => LeaveRequest::query()
                 ->where('status', RequestStatus::Pending->value)
                 ->when(! $admin, fn (Builder $q) => $q->whereHas('employee.branches', fn (Builder $b) => $b->whereIn('branches.id', $managed)))
@@ -62,9 +62,24 @@ class DashboardController extends Controller
                     'name' => $branch->name,
                     'week' => ['start' => $weekStart, 'label' => Format::shortDate($weekStart).' – '.Format::shortDate(CarbonImmutable::parse($weekStart)->addDays(6)->toDateString())],
                     'roster' => ['status' => $roster->status->value ?? 'draft', 'statusLabel' => $roster?->status->label() ?? 'Draft'],
-                    ...$presenter->overview($branch, $weekStart, $today),
-                ];
+                ] + $this->card($presenter->overview($branch, $weekStart, $today));
             })->all()),
         ]);
+    }
+
+    /**
+     * The overview in the shape the page's branch card reads.
+     *
+     * @param  array{shifts: int, hours: string, wages: string, issues: int, shortPeriods: int, today: list<array{name: string, label: string, band: string}>}  $week
+     * @return array{summary: array{shifts: int, hours: string, wages: string}, issues: int, shortPeriods: int, today: list<array{name: string, label: string, band: string}>}
+     */
+    private function card(array $week): array
+    {
+        return [
+            'summary' => ['shifts' => $week['shifts'], 'hours' => $week['hours'], 'wages' => $week['wages']],
+            'issues' => $week['issues'],
+            'shortPeriods' => $week['shortPeriods'],
+            'today' => $week['today'],
+        ];
     }
 }

@@ -27,7 +27,7 @@ type BranchWeek = {
 };
 
 type Props = {
-    firstName: string;
+    name: string;
     waiting: number;
     people: number;
     branches?: BranchWeek[];
@@ -41,7 +41,7 @@ const STATUS_CLASSES: Record<RosterStatus, string> = {
 
 /** The manager's home: what needs attention, this week per branch, and who works today. */
 export default function Dashboard({
-    firstName,
+    name,
     waiting,
     people: peopleCount,
     branches,
@@ -50,7 +50,7 @@ export default function Dashboard({
         <>
             <Head title="Dashboard" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <h1 className="text-2xl font-semibold">Hi {firstName}</h1>
+                <h1 className="text-2xl font-semibold">Hi {name}</h1>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Link
