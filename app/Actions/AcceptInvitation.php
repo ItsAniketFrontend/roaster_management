@@ -29,7 +29,6 @@ final class AcceptInvitation
     public function handle(Invitation $invitation, string $email, string $password): User
     {
         return CurrentCompany::run($invitation->company_id, fn (): User => DB::transaction(function () use ($invitation, $email, $password): User {
-            /** @var Employee $employee */
             $employee = Employee::query()->whereKey($invitation->employee_id)->lockForUpdate()->firstOrFail();
 
             $user = new User;

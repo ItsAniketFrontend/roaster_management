@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\Company\CompanySettingsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeApp\MyRequestsController;
 use App\Http\Controllers\EmployeeApp\MyShiftsController;
@@ -45,6 +46,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('requests', [LeaveRequestController::class, 'index'])->name('requests.index');
     Route::post('leave-requests/{leaveRequest}/approve', [LeaveRequestController::class, 'approve'])->name('leave-requests.approve');
     Route::post('leave-requests/{leaveRequest}/decline', [LeaveRequestController::class, 'decline'])->name('leave-requests.decline');
+
+    // Company settings (CompanyPolicy, BranchPolicy, HolidayPolicy, ShiftTemplatePolicy).
+    Route::get('company', [CompanySettingsController::class, 'show'])->name('company.show');
+    Route::put('company/rules', [CompanySettingsController::class, 'updateRules'])->name('company.rules');
+    Route::put('company/branches/{branch}', [CompanySettingsController::class, 'updateBranch'])->name('company.branches.update');
+    Route::post('company/holidays', [CompanySettingsController::class, 'storeHoliday'])->name('company.holidays.store');
+    Route::delete('company/holidays/{holiday}', [CompanySettingsController::class, 'destroyHoliday'])->name('company.holidays.destroy');
+    Route::post('company/templates', [CompanySettingsController::class, 'storeTemplate'])->name('company.templates.store');
+    Route::patch('company/templates/{template}', [CompanySettingsController::class, 'updateTemplate'])->name('company.templates.update');
+    Route::delete('company/templates/{template}', [CompanySettingsController::class, 'destroyTemplate'])->name('company.templates.destroy');
 
     // Employee app: only the signed-in person's own data.
     Route::prefix('app')->name('app.')->group(function () {

@@ -18,8 +18,8 @@ class SaveShiftRequest extends FormRequest
     /** @return array<string, ValidationRule|array<mixed>|string> */
     public function rules(): array
     {
-        /** @var Branch $branch */
         $branch = $this->route('branch');
+        abort_unless($branch instanceof Branch, 404);
 
         return [
             'employee_id' => ['required', 'integer', function (string $attribute, mixed $value, Closure $fail) use ($branch): void {
