@@ -3,29 +3,25 @@
 namespace Database\Seeders;
 
 use App\Actions\PublishRoster;
-use App\Enums\CompanyStatus;
 use App\Enums\RequestStatus;
 use App\Enums\ShiftKind;
 use App\Enums\TimeOffKind;
-use App\Models\Branch;
 use App\Models\Company;
 use App\Models\Employee;
-use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\Roster;
 use App\Models\Shift;
-use App\Models\ShiftTemplate;
 use App\Models\TimeOff;
-use App\Models\TradingHour;
 use App\Rostering\Data\ShiftData;
 use App\Support\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
 /**
- * The first client's roster for 21–27 Dec 2026, as in the prototype
- * (prototype/script.js, seed()). Assumptions until PRD.md's open questions
+ * The first client's staff and roster for 21–27 Dec 2026, as in the
+ * prototype (prototype/script.js, seed()), on top of Delhi6CompanySeeder.
+ * Local and demo data only. Assumptions until PRD.md's open questions
  * are answered: the sheet is Wanneroo's roster (question 9), both branches
  * are in Perth and open 9am–10pm, Fri–Sat to 11pm (questions 2 and 10), and
  * Garima's SR/Wanneroo cells are "Manager on duty" duties at that branch
@@ -72,30 +68,13 @@ class Delhi6Seeder extends Seeder
 
     public function run(): void
     {
-        $this->company = Company::query()->create([
-            'name' => 'Delhi 6',
-            'slug' => 'delhi-6',
-            'currency' => 'AUD',
-            'week_starts_on' => 1,
-            'status' => CompanyStatus::Active,
-        ]);
+        $setup = new Delhi6CompanySeeder;
+        $setup->run();
+        $this->company = $setup->company;
+        $sr = $setup->sr;
+        $wanneroo = $setup->wanneroo;
 
-        CurrentCompany::run($this->company, function (): void {
-            $sr = $this->branch('SR', 'SR');
-            $wanneroo = $this->branch('Wanneroo', null);
-
-            // Labels only, as on the sheet: normal trading hours apply.
-            Holiday::query()->create(['date' => '2026-12-25', 'name' => 'Christmas']);
-            Holiday::query()->create(['date' => '2026-12-26', 'name' => 'Boxing Day']);
-
-            foreach (LeaveType::DEFAULTS as $order => $type) {
-                LeaveType::query()->create([...$type, 'sort_order' => $order]);
-            }
-
-            ShiftTemplate::query()->create(['name' => 'Opening', 'starts_at' => '08:30', 'ends_at' => '15:30', 'colour' => '#ffc53d', 'sort_order' => 1]);
-            ShiftTemplate::query()->create(['name' => 'Midday', 'starts_at' => '10:30', 'ends_at' => '15:30', 'colour' => '#ff8f6b', 'sort_order' => 2]);
-            ShiftTemplate::query()->create(['name' => 'Closing', 'starts_at' => '15:30', 'ends_relative_to_close' => true, 'close_offset_minutes' => 30, 'colour' => '#5b3df5', 'sort_order' => 3]);
-
+        CurrentCompany::run($this->company, function () use ($sr, $wanneroo): void {
             foreach (self::PEOPLE as $index => $person) {
                 [$first, $last] = array_pad(explode(' ', $person[0], 2), 2, null);
                 $employee = Employee::query()->create([
@@ -176,22 +155,6 @@ class Delhi6Seeder extends Seeder
             app(PublishRoster::class)->handle($wanneroosWeek, null);
             app(PublishRoster::class)->handle($srWeek, null);
         });
-    }
-
-    private function branch(string $name, ?string $code): Branch
-    {
-        $branch = Branch::query()->create(['name' => $name, 'code' => $code, 'timezone' => 'Australia/Perth']);
-
-        foreach (range(1, 7) as $weekday) {
-            TradingHour::query()->create([
-                'branch_id' => $branch->id,
-                'weekday' => $weekday,
-                'opens_at' => '09:00',
-                'closes_at' => in_array($weekday, [5, 6], true) ? '23:00' : '22:00',
-            ]);
-        }
-
-        return $branch;
     }
 
     private function date(int $day): string

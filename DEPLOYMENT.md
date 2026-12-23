@@ -22,7 +22,7 @@ The server's IP, SSH port and username are kept in GitHub secrets and the local 
 
 ## One-time setup
 
-Status as of 22 Dec 2026: steps 1–6 are done and the first release is live; step 7 (email) is waiting. GitHub secrets (step 5) are optional.
+Status as of 23 Dec 2026: steps 1–6 and 8 are done and v1 core is live; step 7 (email) is waiting. GitHub secrets (step 5) are optional.
 
 1. **Domain:** `roaster.akshva.in`, PHP 8.4, SSL on. *(done)* A staging subdomain (e.g. `staging-roaster.akshva.in`, with its own database and folder) can be added later the same way.
 2. **Database:** `<user>_roaster` with user `<user>_akshva_roaster`. *(done)* The password is kept only in `shared/.env` on the server. **To do:** change it to a long random one, then update `shared/.env`.
@@ -73,6 +73,13 @@ Host roaster-akshva
    The scheduler starts a queue worker each minute (defined in `routes/console.php`) and runs clean-up tasks ([SCALABILITY.md](SCALABILITY.md), Queues).
 
 7. **Email:** create a mailbox such as `no-reply@akshva.in` in hPanel, then in `shared/.env` set `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.hostinger.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, `MAIL_USERNAME`, `MAIL_PASSWORD`. Until then, emails (such as "verify your email address") are only written to the log.
+8. **First company** *(done 23 Dec 2026, with the v1 core deploy)*: Delhi 6 with branches SR and Wanneroo, trading hours, holidays, leave types and shift templates. People and shifts are not seeded; managers add them. The seeder is safe to run again:
+
+```
+php artisan db:seed --class=Delhi6CompanySeeder --force
+```
+
+   Then the first Super admin login is linked to the company with the `company_admin` role (in `php artisan tinker`, inside `CurrentCompany::run($company, ...)` so the role is given in that company). Never run the plain `db:seed` in production: it adds demo logins with the password "password".
 
 ## Production `.env`
 
