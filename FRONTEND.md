@@ -102,6 +102,7 @@ Measured on a mid-range Android phone over "Fast 4G" for the PWA, and a normal l
 
 **Loading**
 - Each Inertia page is its own chunk (`import.meta.glob` with lazy pages). Heavy parts load on demand: charts on reports, Excel import, dnd-kit only on the roster page.
+- The admin layouts (`AppLayout` with the sidebar, `SettingsLayout`) are lazy chunks too, so employee pages under `/app` never load the sidebar. `app.tsx` starts loading the admin layout at boot on any path outside `/app`, so admin pages don't wait for it. Employee pages use native form controls (such as `<select>`) where a Radix component would cost more than it gives.
 - Preload the font and the current page's chunk. Use Inertia's link prefetch on hover for main navigation.
 - Send only what the page needs: Inertia props come from API Resources with explicit fields, never whole models. Use partial reloads (`only: ['shifts', 'issues']`) after changes, and deferred props for slow, non-essential data (such as the reports summary on the dashboard).
 - Images: SVG for icons and logos; WebP or AVIF with `width`/`height` set for photos; lazy-load below the fold.
@@ -117,7 +118,7 @@ Measured on a mid-range Android phone over "Fast 4G" for the PWA, and a normal l
 - Optimistic updates for shift create, edit, move, delete and request decisions: update the screen first, send the request, roll back with a toast if the server refuses.
 - Undo is immediate (client keeps the previous state) and also calls the server.
 - Debounce search inputs (200ms). Never block typing.
-- Live updates from other managers merge into the page without a reload or scroll jump. On Hostinger the roster page polls the roster version every 20 seconds while visible (Inertia `usePoll`, partial reload); on a VPS a Reverb event triggers the same reload.
+- Live updates from other managers merge into the page without a reload or scroll jump. On Hostinger the roster page polls every 20 seconds while visible (Inertia `usePoll` with `only: ['roster']`, which runs no shift queries) and reloads the grid props only when the roster's `revision` has moved; on a VPS a Reverb event triggers the same reload.
 
 **PWA**
 - Precache the app shell; cache "my shifts" with stale-while-revalidate so it opens instantly and refreshes in the background.
@@ -126,8 +127,8 @@ Measured on a mid-range Android phone over "Fast 4G" for the PWA, and a normal l
 
 ## Checking performance and quality
 
-- `npm run size` builds and then checks every page's first load (`scripts/check-bundle-size.mjs`): the app entry, the page's chunk and their static imports, plus the global CSS, gzipped, against the JavaScript and CSS budgets above. Pages under `resources/js/pages/app/` get the PWA budgets. CI runs it as part of `composer ci:check`, so a page over budget fails the build.
-- Lighthouse CI (`.github/workflows/lighthouse.yml`, `scripts/lighthouse.sh`, `lighthouserc.json`) runs on every pull request into `main`: desktop preset, 3 runs per page, median score; below 90 for performance or accessibility fails. It covers `/login` and `/dashboard` now; add the roster and `/app` pages to `scripts/lighthouse.sh` when they are built. Run it locally with the app served and `LHCI_EMAIL`/`LHCI_PASSWORD` set.
+- `npm run size` builds and then checks every page's first load (`scripts/check-bundle-size.mjs`): the app entry, the page's chunk and their static imports, plus the global CSS, gzipped, against the JavaScript and CSS budgets above. Pages under `resources/js/pages/app/` get the PWA budgets; admin pages also count the lazy admin layout chunks, since every admin page loads them. CI runs it as part of `composer ci:check`, so a page over budget fails the build.
+- Lighthouse CI (`.github/workflows/lighthouse.yml`, `scripts/lighthouse.sh`, `lighthouserc.json`) runs on every pull request into `main`: desktop preset, 3 runs per page, median score; below 90 for performance or accessibility fails. It covers `/login`; `/dashboard`, `/roster` and `/people` as the seeded Super admin; and `/app` and `/app/requests` as a seeded employee. Add new pages to `scripts/lighthouse.sh`. Run it locally with the app served and seeded, and `LHCI_EMAIL`, `LHCI_EMPLOYEE_EMAIL` and `LHCI_PASSWORD` set.
 - React Profiler check before merging changes to the roster grid.
 - Real-user monitoring: Sentry performance (web vitals) in production. `resources/js/lib/error-tracking.ts` loads the Sentry SDK in its own chunk once the browser is idle, only when `SENTRY_BROWSER_DSN` is set, so it never adds to first-load JavaScript. Errors in the first second or two after load are not caught.
 - Visual check: every new screen at 360px, 768px and 1440px wide, in light and dark mode.

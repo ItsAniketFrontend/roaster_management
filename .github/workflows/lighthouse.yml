@@ -22,7 +22,9 @@ jobs:
       DB_CONNECTION: sqlite
       DB_DATABASE: ${{ github.workspace }}/database/lighthouse.sqlite
       LHCI_BASE_URL: http://127.0.0.1:8000
-      LHCI_EMAIL: test@example.com
+      # Seeded logins (database/seeders/DatabaseSeeder.php).
+      LHCI_EMAIL: admin@delhi6.test
+      LHCI_EMPLOYEE_EMAIL: gajalpreet@delhi6.test
       LHCI_PASSWORD: password
       PHP_CLI_SERVER_WORKERS: '4'
 
@@ -50,7 +52,7 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           touch "$DB_DATABASE"
-          # The seeder adds the verified test user Lighthouse signs in as.
+          # The seeder adds the Delhi 6 data and the verified logins Lighthouse signs in as.
           php artisan migrate --seed --force
           npm ci
           npm run build

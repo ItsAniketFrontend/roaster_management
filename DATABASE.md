@@ -6,10 +6,12 @@ MariaDB 12.3 (Hostinger's engine; MySQL-compatible), InnoDB, `utf8mb4`, connecti
 
 ```
 companies ─┬─< branches ─┬─< trading_hours
-           │             ├─< rosters ─< shifts >─ employees
+           │             ├─< rosters ─┬─< shifts >─ employees
+           │             │            └─< roster_snapshots (what staff saw at each publish)
            │             └─< holidays
            ├─< users ──── employees (an employee may have a login)
            ├─< employees ─┬─< branch_employee >─ branches
+           │              ├─< invitations         (invite links to create a login)
            │              ├─< availability_rules
            │              ├─< time_off            (day off / unavailable, set by a manager)
            │              ├─< leave_requests
@@ -104,6 +106,18 @@ Which branches a branch manager manages. `branch_id`, `user_id`; unique pair.
 ### branch_employee
 Branches an employee can work at. `branch_id`, `employee_id`, `is_primary`; unique pair.
 
+### invitations
+A link a manager gives a person so they can set a password (DECISIONS.md #18). Valid 7 days; making a new link for the same person cancels the old one.
+| Column | Type | Notes |
+|---|---|---|
+| company_id, employee_id | fk | |
+| email | string, null | The address the login will use |
+| role | string | Role given on accept, from `App\Enums\Role` |
+| token_hash | char(64) | SHA-256 of the token in the link, unique; the token itself is never stored |
+| expires_at | datetime | UTC |
+| accepted_at | datetime, null | |
+| created_by | fk users, null | |
+
 ### shift_templates
 | Column | Type | Notes |
 |---|---|---|
@@ -127,7 +141,18 @@ One per branch per week.
 | status | string | `draft`, `published`, `published_with_changes` |
 | published_at | timestamp, null | |
 | published_by | fk users, null | |
-| version | integer | Increments on every publish |
+| version | integer | Increments on every publish; the snapshot for that publish has the same number |
+| revision | integer | Increments on every change to the week (shift, time off, copy, clear, approved leave, publish). Open roster pages poll it every 20 s and reload the grid only when it moves |
+
+### roster_snapshots
+The shifts staff saw when a week was published. The employee app reads only these, so draft edits stay private until the next publish.
+| Column | Type | Notes |
+|---|---|---|
+| company_id, roster_id | fk | |
+| version | integer | Unique with roster_id |
+| shifts | json | One row per shift: `id`, `employee_id`, `branch_id`, `kind`, `roster_date` (local), `starts_at` and `ends_at` (UTC ISO 8601), `break_minutes`, `duty_label`, `note` |
+| published_by | fk users, null | |
+| published_at | datetime | UTC |
 
 ### shifts
 | Column | Type | Notes |
